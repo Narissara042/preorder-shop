@@ -11,13 +11,13 @@ function aStock(){const rows=P.map(p=>{const q=ordered(p.id);return `<tr><td><b>
 function setStock(id,v){prod(id).stock=Math.max(0,+v||0);sv('p',P);toast('บันทึกสต็อกแล้ว')}
 function aProd(){const p=editId?prod(editId):{type:'ready',stock:0,price:0};
  return `<div class="card"><h3 style="margin-top:0">${editId?'แก้ไขสินค้า':'เพิ่มสินค้า'}</h3><div class="cols">
- <div><label>ชื่อสินค้า</label><input id="pn" value="${esc(p.name)}"><label>ราคา (บาท)</label><input id="pp" type="number" value="${p.price}"><label>จำนวน / โควตา</label><input id="ps" type="number" value="${p.stock}"></div>
+ <div><label>ชื่อสินค้า</label><input id="pn" value="${esc(p.name)}"><label>รหัสสินค้า (เว้นว่าง = สร้างอัตโนมัติ)</label><input id="pk" value="${esc(editId?skuOf(p):'')}"><label>ราคา (บาท)</label><input id="pp" type="number" value="${p.price}"><label>จำนวน / โควตา</label><input id="ps" type="number" value="${p.stock}"></div>
  <div><label>ประเภท</label><select id="pt"><option value="ready" ${p.type=='ready'?'selected':''}>พร้อมส่ง</option><option value="pre" ${p.type=='pre'?'selected':''}>พรีออเดอร์</option></select><label>กำหนดได้รับของ (พรีออเดอร์)</label><input id="pe" value="${esc(p.eta)}">
  <label>รูป (ลิงก์ หรือเลือกไฟล์)</label><input id="pi" value="${p.img&&p.img.startsWith('data:')?'':esc(p.img)}" placeholder="https://..."><input type="file" accept="image/*" onchange="fit(this.files[0],500,d=>{window._img=d;toast('เลือกรูปแล้ว')})" style="margin-top:6px"></div></div>
  <div class="row" style="margin-top:10px"><button class="btn" onclick="saveP()">บันทึก</button>${editId?'<button class="btn g" onclick="editId=null;render()">ยกเลิก</button>':''}</div></div>
- <div class="card ov" style="margin-top:12px"><table>${P.map(p=>`<tr><td style="width:60px"><img src="${img(p)}" width="48" height="48" style="border-radius:6px;object-fit:cover" alt=""></td><td><b>${esc(p.name)}</b></td><td>${fmt(p.price)}</td><td>${p.type=='pre'?'พรีฯ':'พร้อมส่ง'}</td><td><button class="btn g" onclick="editId=${p.id};render()">แก้ไข</button> <button class="btn g" onclick="delP(${p.id})">ลบ</button></td></tr>`).join('')}</table></div>`}
+ <div class="card ov" style="margin-top:12px"><table>${P.map(p=>`<tr><td style="width:60px"><img src="${img(p)}" width="48" height="48" style="border-radius:6px;object-fit:cover" alt=""></td><td><b>${esc(p.name)}</b><div class="mu">${esc(skuOf(p))}</div></td><td>${fmt(p.price)}</td><td>${p.type=='pre'?'พรีฯ':'พร้อมส่ง'}</td><td><button class="btn g" onclick="editId=${p.id};render()">แก้ไข</button> <button class="btn g" onclick="delP(${p.id})">ลบ</button></td></tr>`).join('')}</table></div>`}
 function saveP(){const n=$('#pn').value.trim();if(!n)return toast('ใส่ชื่อสินค้า');const old=editId?prod(editId):null;
- const o={id:old?old.id:Date.now(),name:n,price:+$('#pp').value||0,stock:Math.max(0,+$('#ps').value||0),type:$('#pt').value,eta:$('#pe').value.trim(),img:window._img||$('#pi').value.trim()||(old?.img||'')};
+ const o={id:old?old.id:Date.now(),sku:$('#pk').value.trim()||old?.sku||nextSku(),name:n,price:+$('#pp').value||0,stock:Math.max(0,+$('#ps').value||0),type:$('#pt').value,eta:$('#pe').value.trim(),img:window._img||$('#pi').value.trim()||(old?.img||'')};
  old?Object.assign(old,o):P.push(o);window._img='';sv('p',P);editId=null;toast('บันทึกแล้ว');render()}
 function delP(id){if(confirm('ลบสินค้านี้?')){P=P.filter(p=>p.id!=id);C=C.filter(l=>l.id!=id);sv('p',P);sv('c',C);render()}}
 function aOrd(){if(!O.length)return '<div class="card">ยังไม่มีคำสั่งซื้อ</div>';
@@ -44,3 +44,4 @@ function aSet(){return `<div class="card" style="max-width:520px"><label>ชื�
  <label>รูป QR ร้าน</label><input type="file" accept="image/*" onchange="fit(this.files[0],500,d=>{S.qr=d;toast('เลือก QR แล้ว กดบันทึก')})">
  <button class="btn w" onclick="S.title=$('#st').value||S.title;S.bank=$('#sb').value;sv('s',S);toast('บันทึกแล้ว');nav()">บันทึกการตั้งค่า</button>
  <button class="btn g w" onclick="if(confirm('ล้างข้อมูลทั้งหมดในเครื่องนี้?')){localStorage.clear();location.reload()}">รีเซ็ตข้อมูล</button></div>`}
+const nextSku=()=>'P'+String(Math.max(0,...P.map(x=>parseInt(String(skuOf(x)).slice(1))||0))+1).padStart(3,'0');

@@ -3,7 +3,7 @@ function shop(){
  return `<div class="tabs">${[['all','ทั้งหมด'],['ready','พร้อมส่ง'],['pre','พรีออเดอร์']].map(([k,t])=>`<button class="btn ${flt==k?'':'g'}" onclick="flt='${k}';render()">${t}</button>`).join('')}</div>
  <div class="grid">${list.map(p=>{const out=p.stock<=0;return `<div class="card"><img class="p" src="${img(p)}" alt="${esc(p.name)}">
  <div style="margin:8px 0 2px"><span class="bd ${p.type=='pre'?'pre':''}">${p.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</span> ${out?'<span class="bd out">หมด</span>':''}</div>
- <div><b>${esc(p.name)}</b></div><div class="pr">${fmt(p.price)}</div>
+ <div><b>${esc(p.name)}</b></div><div class="mu">รหัส ${esc(skuOf(p))}</div><div class="pr">${fmt(p.price)}</div>
  <div class="mu">${p.type=='pre'?'โควตาคงเหลือ':'คงเหลือ'} ${p.stock} ชิ้น${p.type=='pre'&&p.eta?' · ได้รับของ '+esc(p.eta):''}</div>
  <button class="btn w" ${out?'disabled':''} onclick="add(${p.id})">${out?'สินค้าหมด':p.type=='pre'?'พรีออเดอร์':'ใส่ตะกร้า'}</button></div>`}).join('')||'<p class="mu">ยังไม่มีสินค้า</p>'}</div>`}
 function add(id){const p=prod(id),max=p.stock-(C.find(x=>x.id==id)?.qty||0);if(max<=0)return toast('ในตะกร้าครบตามสต็อกแล้ว');qm={id,q:1,max};mdl()}
@@ -34,7 +34,7 @@ function pay(){if(!me)return checkout();if(!C.length||!D.name)return checkout();
 function place(){for(const l of C){if(l.qty>prod(l.id).stock)return toast('สินค้าบางรายการไม่พอ กรุณาตรวจตะกร้า')}
  if(D.method!='cod'&&!D.slip&&!confirm('ยังไม่ได้แนบสลิป ยืนยันสั่งซื้อเลยไหม?'))return;
  const id='GM'+Date.now().toString(36).toUpperCase();
- const items=C.map(l=>{const p=prod(l.id);p.stock-=l.qty;return{id:p.id,name:p.name,price:p.price,qty:l.qty,type:p.type}});
+ const items=C.map(l=>{const p=prod(l.id);p.stock-=l.qty;return{id:p.id,sku:skuOf(p),name:p.name,price:p.price,qty:l.qty,type:p.type}});
  O.unshift({id,user:me.user,date:new Date().toISOString(),items:items.map(i=>({...i,got:false})),name:D.name,phone:D.phone,addr:D.addr,method:D.method,slip:D.slip||'',total:sum(),status:'รอตรวจสลิป'});
  sv('o',O);sv('p',P);C=[];sv('c',C);D.slip='';sv('d',D);lastId=id;go('done')}
 function done(){const o=O.find(x=>x.id==lastId);if(!o)return shop();
@@ -49,8 +49,11 @@ function doLogin(){const u=$('#lu').value.trim(),p=$('#lp').value;if(!u||!p)retu
  const a=U.find(x=>x.user==u&&x.pw==p);if(!a)return toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
  me={user:a.user,role:a.role,name:a.name};sv('me',me);const t=nextR=='checkout'?'checkout':isAdm()?'admin':'shop';nextR='shop';amode='in';go(t)}
 function logout(){me=null;sv('me',null);go('shop')}
-function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return '<div class="card">ยังไม่มีออเดอร์</div>';
- return L.map(o=>{const i=FLOW.indexOf(o.status),g=o.items.filter(x=>x.got).length;return `<div class="card" style="margin-bottom:10px"><div class="row"><b>${o.id}</b><span class="mu">${new Date(o.date).toLocaleDateString('th-TH')}</span><b class="sp">${fmt(o.total)}</b></div>
- ${o.status=='ยกเลิก'?'<span class="bd out">ยกเลิก</span>':`<div class="steps">${FLOW.map((s,k)=>`<span class="${k<=i?'on':''}">${s}</span>`).join('')}</div>`}
- ${o.items.map(x=>`<div class="ln"><div class="f">${esc(x.name)} ×${x.qty}</div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`).join('')}
- <div class="mu">ของมาแล้ว ${g}/${o.items.length} รายการ</div></div>`}).join('')}
+const MSG={'รอตรวจสลิป':['⏳','ร้านกำลังตรวจสอบสลิปของคุณ'],'รับยอดแล้ว':['✅','ร้านได้รับยอดโอนแล้ว กำลังเตรียมสินค้า'],'ได้ของแล้ว':['📦','ร้านได้รับสินค้าครบแล้ว เตรียมจัดส่ง'],'จัดส่งแล้ว':['🚚','สินค้าจัดส่งแล้ว'],'ยกเลิก':['❌','ออเดอร์นี้ถูกยกเลิก']};
+function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return `<div class="card">ยังไม่มีออเดอร์ <button class="btn" onclick="go('shop')">เลือกสินค้า</button></div>`;
+ return L.map(o=>{const i=FLOW.indexOf(o.status),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
+ return `<div class="card oc"><div class="row"><div><div class="mu">หมายเลขออเดอร์</div><b class="ono">${esc(o.id)}</b></div><div class="sp" style="text-align:right"><div class="mu">${new Date(o.date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})}</div><b>${fmt(o.total)}</b></div></div>
+ <div class="stt">${m[0]} <b>${esc(o.status)}</b><span>${m[1]}</span></div>
+ ${o.status=='ยกเลิก'?'':`<div class="steps">${FLOW.map((s,k)=>`<span class="${k<=i?'on':''}">${k<i?'✓ ':''}${s}</span>`).join('')}</div>`}
+ <div class="mu" style="margin:10px 0 4px">สินค้า ${n} รายการ · ของมาแล้ว ${g}/${n}</div><div class="bar"><i style="width:${g/n*100}%"></i></div>
+ ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(x.name)}</b><div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}
