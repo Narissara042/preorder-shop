@@ -1,0 +1,22 @@
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+let pendName='',unsubO=null,unsubU=null;
+const wp=p=>db.collection('products').doc(String(p.id)).set(p),wo=o=>db.collection('orders').doc(o.id).set(o);
+function saveS(){const s=db.collection('settings');s.doc('shop').set({title:S.title,bank:S.bank});s.doc('qr').set({d:S.qr||''});s.doc('banner').set({d:S.banner||''})}
+function refresh(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a))return;render()}
+db.collection('products').onSnapshot(s=>{P=s.docs.map(d=>d.data());refresh()},console.error);
+const sd=(n,f)=>db.collection('settings').doc(n).onSnapshot(s=>{if(s.exists)f(s.data());refresh()},console.error);
+sd('shop',d=>{S.title=d.title||S.title;S.bank=d.bank||S.bank});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
+auth.onAuthStateChanged(async u=>{
+ unsubO&&unsubO();unsubU&&unsubU();O=[];U=[];
+ if(!u){me=null;amode='in';return refresh()}
+ const ref=db.collection('users').doc(u.uid);let s=await ref.get().catch(()=>null);
+ if(!s||!s.exists){const b={email:u.email,name:pendName||u.displayName||u.email};
+  try{await ref.set({...b,role:'owner'})}catch(e){await ref.set({...b,role:'customer'}).catch(()=>{})}
+  s=await ref.get().catch(()=>null)}
+ const d=s&&s.exists?s.data():{};
+ me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified};
+ const c=db.collection('orders');
+ unsubO=(isAdm()?c:c.where('user','==',u.uid)).onSnapshot(q=>{O=q.docs.map(x=>x.data()).sort((a,b)=>b.date.localeCompare(a.date));refresh()},console.error);
+ if(me.role=='owner')unsubU=db.collection('users').onSnapshot(q=>{U=q.docs.map(x=>({id:x.id,...x.data()}));refresh()},console.error);
+ if((location.hash||'#shop')=='#login'){amode='in';const t=nextR=='checkout'?'checkout':isAdm()?'admin':'shop';nextR='shop';go(t)}else refresh()});
