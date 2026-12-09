@@ -1,8 +1,9 @@
 // โหมดทดลอง: จำลอง Firebase ด้วย localStorage ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น
 window.LOCAL=true;window.firebaseConfig={};
-(()=>{const K='fs:',OWNER='techa.narissara@gmail.com',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+(()=>{const K='fs2:',OWNER='techa.narissara@gmail.com',J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const rd=c=>J(K+c,{}),wr=(c,o)=>localStorage.setItem(K+c,JSON.stringify(o)),subs=[],notify=()=>subs.forEach(f=>f());
 if(typeof MOCK!='undefined'&&localStorage.getItem(K+'products')===null)wr('products',Object.fromEntries(MOCK.map(p=>[p.id,p])));
+if(typeof MASCOTS!='undefined'&&localStorage.getItem(K+'mascots')===null)wr('mascots',Object.fromEntries(MASCOTS.map(m=>[m.id,m])));
 const apply=(old,d)=>{const o={...old};for(const k in d)o[k]=d[k]&&d[k].__inc!==undefined?(old[k]||0)+d[k].__inc:d[k];return o};
 const listen=h=>{subs.push(h);setTimeout(h,0);return()=>{const i=subs.indexOf(h);i>=0&&subs.splice(i,1)}};
 const ref=(c,id)=>({

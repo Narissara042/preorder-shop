@@ -50,3 +50,12 @@ header{gap:10px}#nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}a.nv
 .av2 span{font-size:11px;letter-spacing:.8px;text-transform:uppercase;line-height:1.25;text-align:center}
 .ar{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:20px;line-height:1;cursor:pointer}
 a.nv.ic{position:relative;display:grid;place-items:center;padding:6px 10px}.cb{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--ac);color:#fff;border:2px solid var(--card);font-size:10px;display:grid;place-items:center}
+
+#sub{flex:1 1 100%;order:10;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:6px 20px;border-radius:99px;background:linear-gradient(90deg,#ffd6e7,#fff3b0);color:#6b2442;text-decoration:none;font-weight:600}.pill.on{box-shadow:0 0 0 2px var(--ac) inset}
+.lng{display:flex;border:1px solid var(--bd);border-radius:99px;overflow:hidden;margin-left:4px}.lng button{border:0;background:none;color:var(--tx);padding:5px 11px;font-size:12px;font-weight:700}.lng button.on{background:linear-gradient(135deg,#ffc2d9,#fff0a6);color:#6b2442}
+.ar{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#7a2b4d;background:linear-gradient(135deg,#ffc2d9,#fff0a6);box-shadow:0 2px 6px #0002;align-self:flex-start;margin-top:27px}
+.ar svg{display:block}
+.av2{width:104px}.av2 img{border-color:#ffd6e7}.av2:nth-child(even) img{border-color:#fff0a6}.av2.on img{border-color:var(--ac)}
+.av2 b{font-size:11px;letter-spacing:.6px;text-transform:uppercase;line-height:1.25;text-align:center}.av2 small{font-size:10px;color:var(--mu);text-align:center;line-height:1.2}
+.pair{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.pair span{font-size:12px;padding:2px 9px;border-radius:99px;background:linear-gradient(90deg,#ffd6e7,#fff3b0);color:#6b2442}.pair.big{margin:6px 0 12px}.pair.big span{font-size:14px;padding:5px 14px}

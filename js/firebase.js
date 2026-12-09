@@ -1,10 +1,12 @@
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let pendName='',unsubO=null,unsubU=null;
+const wm=m=>db.collection('mascots').doc(String(m.id)).set(m);
 const wp=p=>db.collection('products').doc(String(p.id)).set(p),wo=o=>db.collection('orders').doc(o.id).set(o);
 function saveS(){const s=db.collection('settings');s.doc('shop').set({title:S.title,bank:S.bank});s.doc('qr').set({d:S.qr||''});s.doc('banner').set({d:S.banner||''})}
 function refresh(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a))return;render()}
 db.collection('products').onSnapshot(s=>{P=s.docs.map(d=>d.data());refresh()},console.error);
+db.collection('mascots').onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);refresh()},console.error);
 const sd=(n,f)=>db.collection('settings').doc(n).onSnapshot(s=>{if(s.exists)f(s.data());refresh()},console.error);
 sd('shop',d=>{S.title=d.title||S.title;S.bank=d.bank||S.bank});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
 auth.onAuthStateChanged(async u=>{
