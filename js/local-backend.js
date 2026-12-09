@@ -15,7 +15,7 @@ const col=(c,flt)=>({doc:id=>ref(c,id),where:(f,_,v)=>col(c,x=>x[f]==v),
  onSnapshot:f=>listen(()=>f({docs:Object.entries(rd(c)).filter(([i,x])=>!flt||flt(x)).map(([i,x])=>({id:i,data:()=>x}))}))});
 const batch=()=>{const q=[];return{set:(r,d)=>q.push(()=>r.set(d)),update:(r,d)=>q.push(()=>r.update(d)),commit:async()=>{for(const f of q)await f()}}};
 const accts=()=>J('fs:acct',{}),mk=a=>({uid:a.uid,email:a.email,displayName:'',emailVerified:true,reload:async()=>{},getIdToken:async()=>'',sendEmailVerification:async()=>{}});
-{const a=accts();if(!a.admin){a.admin={uid:'u-admin',email:'admin',pw:'1234'};localStorage.setItem('fs:acct',JSON.stringify(a))}}
+{const a=accts();a.admin={uid:'u-admin',email:'admin',pw:'1234'};localStorage.setItem('fs:acct',JSON.stringify(a))}
 let cur=null;const lis=[],sid=localStorage.getItem('fs:sid'),f0=Object.values(accts()).find(a=>a.uid==sid);if(f0)cur=mk(f0);
 const setCur=u=>{cur=u;localStorage.setItem('fs:sid',u?u.uid:'');lis.forEach(f=>f(cur))};
 const auth={get currentUser(){return cur},onAuthStateChanged:f=>{lis.push(f);setTimeout(()=>f(cur),0)},

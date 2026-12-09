@@ -8,7 +8,7 @@ const seed=[
 {id:3,name:'พวงกุญแจอะคริลิค (ตัวอย่าง)',price:150,stock:0,type:'ready',img:'',eta:''},
 {id:4,name:'ผ้าขนหนูคอนเสิร์ต (ตัวอย่าง)',price:450,stock:100,type:'pre',img:'',eta:'ก.พ. 2027'}];
 let P=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',banner:''},U=[],me=null,D=LS('d',{method:'promptpay'});
-let flt='all',tab='stock',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='';
+let flt='all',tab='stock',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='',pw='';
 const CATS={mascot:'มาสคอต',artist:'ศิลปิน'};
 const PERM={owner:['stock','prod','ord','users','set'],staff:['stock','ord'],customer:[]};
 const can=t=>!!me&&(PERM[me.role]||[]).includes(t),isAdm=()=>!!me&&(PERM[me.role]||[]).length>0;
