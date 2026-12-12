@@ -21,4 +21,4 @@ const MOCK=[
 ['ไลท์สติ๊ก','Lightstick',6,'pre',1290,60,'💡','#e599f7'],['เสื้อยืดคอนเสิร์ต','Concert Tee',8,'pre',590,100,'👕','#a5d8ff'],
 ['พัดอะคริลิค','Acrylic Fan',25,'ready',180,55,'🎀','#b2f2bb'],['ผ้าขนหนูคอนเสิร์ต','Concert Towel',10,'ready',450,40,'🧣','#ffd8a8'],
 ['โปสการ์ดลายเซ็น','Signed Postcard',26,'pre',199,150,'💌','#fff0f6']
-].map((a,i)=>({id:i+1,sku:'P'+String(i+1).padStart(3,'0'),name:a[0],en:a[1],mid:a[2],type:a[3],price:a[4],stock:a[5],img:mi(a[6],a[7]),eta:a[3]=='pre'?'ก.พ. 2027':''}));
+].map((a,i)=>({id:i+1,sku:'P'+String(i+1).padStart(3,'0'),name:a[0],en:a[1],mid:a[2],type:a[3],price:a[4],cost:Math.round(a[4]*0.6),stock:a[5],img:mi(a[6],a[7]),eta:a[3]=='pre'?'ก.พ. 2027':''}));

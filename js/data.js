@@ -8,13 +8,13 @@ const seed=[
 {id:3,name:'พวงกุญแจอะคริลิค (ตัวอย่าง)',price:150,stock:0,type:'ready',img:'',eta:''},
 {id:4,name:'ผ้าขนหนูคอนเสิร์ต (ตัวอย่าง)',price:450,stock:100,type:'pre',img:'',eta:'ก.พ. 2027'}];
 let P=[],M=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',banner:''},U=[],me=null,D=LS('d',{method:'promptpay'});
-let flt='all',tab='stock',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='',pw='';
+let flt='all',tab='dash',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='',pw='';
 const PAL=['#ffd6e7','#fff3bf','#ffc9de','#ffe8a3','#ffdce9','#fff0b3'];
 const avt=(t,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${PAL[i%PAL.length]}"/><text x="60" y="78" font-size="46" font-weight="700" text-anchor="middle" fill="#7a2b4d" font-family="sans-serif">${esc(t)}</text></svg>`);
 const mN=m=>lang=='en'?m.en:m.th,aN=m=>lang=='en'?m.aEn:m.aTh,pN=p=>lang=='en'&&p.en?p.en:p.name;
 const mAv=m=>m.img||avt([...(m.en||'?')][0],m.id),aAv=m=>m.aimg||avt(((m.aEn||'').match(/[A-Z]/g)||['?']).slice(0,2).join(''),m.id+1);
 const mas=id=>M.find(m=>m.id==id);
-const PERM={owner:['stock','prod','ord','masc','users','set'],staff:['stock','ord'],customer:[]};
+const PERM={owner:['dash','stock','prod','ord','masc','users','set'],staff:['stock','ord'],customer:[]};
 const can=t=>!!me&&(PERM[me.role]||[]).includes(t),isAdm=()=>!!me&&(PERM[me.role]||[]).length>0;
 const ph=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ddd"/><text x="100" y="115" font-size="60" text-anchor="middle">🛍️</text></svg>`);
 const img=p=>esc(p.img||ph());

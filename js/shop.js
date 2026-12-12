@@ -45,7 +45,7 @@ function pay(){if(!me||!me.verified)return checkout();if(!C.length||!D.name)retu
 async function place(){if(!me?.verified)return toast('กรุณายืนยันอีเมลก่อนสั่งซื้อ');
  for(const l of C){if(l.qty>prod(l.id).stock)return toast('สินค้าบางรายการไม่พอ กรุณาตรวจตะกร้า')}
  if(!D.slip&&!confirm(TT('ยังไม่ได้แนบสลิป ยืนยันสั่งซื้อเลยไหม?')))return;
- const id='GM'+Date.now().toString(36).toUpperCase(),items=C.map(l=>{const p=prod(l.id);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',price:p.price,qty:l.qty,type:p.type,got:false}});
+ const id='GM'+Date.now().toString(36).toUpperCase(),items=C.map(l=>{const p=prod(l.id);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',cost:p.cost||0,price:p.price,qty:l.qty,type:p.type,got:false}});
  const o={id,user:me.user,date:new Date().toISOString(),items,name:D.name,phone:D.phone,addr:D.addr,method:D.method,slip:D.slip||'',total:sum(),status:'รอตรวจสลิป'};
  try{const b=db.batch();b.set(db.collection('orders').doc(id),o);C.forEach(l=>b.update(db.collection('products').doc(String(l.id)),{stock:firebase.firestore.FieldValue.increment(-l.qty)}));await b.commit()}catch(e){console.error(e);return toast('สั่งซื้อไม่สำเร็จ ลองใหม่อีกครั้ง')}
  C=[];sv('c',C);D.slip='';sv('d',D);lastId=id;go('done')}
