@@ -1,4 +1,4 @@
-const hay=p=>{const m=mas(p.mid)||{};return [p.name,p.en,skuOf(p),m.th,m.en,m.aTh,m.aEn,p.type=='pre'?'พรีออเดอร์ preorder pre-order':'พร้อมส่ง ready in stock'].join(' ').toLowerCase()};
+const hay=p=>{const m=mas(p.mid)||{};return [p.name,p.en,skuOf(p),m.th,m.en,m.aTh,m.aEn,((optList(p)||{items:[]}).items.map(x=>x.n).join(' ')),p.type=='pre'?'พรีออเดอร์ preorder pre-order':'พร้อมส่ง ready in stock'].join(' ').toLowerCase()};
 const pair=m=>m?`<div class="pair"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:'';
 function card(p){const out=p.stock<=0;return `<div class="card"><img class="p" src="${img(p)}" alt="${esc(pN(p))}" loading="lazy">
  <div style="margin:8px 0 2px"><span class="bd ${p.type=='pre'?'pre':''}">${p.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</span> ${out?'<span class="bd out">หมด</span>':''}</div>
@@ -12,10 +12,10 @@ function strip(c){if(!M.length)return '';const mc=c=='mascot';
 function sc(b,d){const e=b.parentNode.querySelector('.sc');e.scrollBy({left:d*e.clientWidth*.8,behavior:'smooth'})}
 function selW(id,c){if((location.hash||'#shop')=='#'+c){who=who==id?'':id;render()}else{pw=id;go(c)}}
 function sect(t,L,f){return L.length?`<div class="sh"><h2 class="ph">${t}</h2><a class="vm" href="#all" onclick="flt='${f}'">ดูทั้งหมด ›</a></div>${grid(L.slice(0,8))}`:''}
-function home(){return strip('mascot')+strip('artist')+sect('พรีออเดอร์',P.filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',P.filter(p=>p.type=='ready'),'ready')}
-function shop(cat){const L=P.filter(p=>(flt=='all'||p.type==flt)&&(!who||p.mid==who)),m=who&&mas(who);
+function home(){return strip('mascot')+strip('artist')+sect('พรีออเดอร์',VP().filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',VP().filter(p=>p.type=='ready'),'ready')}
+function shop(cat){const L=VP().filter(p=>(flt=='all'||p.type==flt)&&(!who||inPair(p,who))),m=who&&mas(who);
  return `<h2 class="ph">${cat=='mascot'?'หลานๆ':cat=='artist'?'ศิลปิน':'สินค้าทั้งหมด'}</h2>${cat?strip(cat):''}${m?`<div class="pair big"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:''}<div class="tabs">${[['all','ทั้งหมด'],['ready','พร้อมส่ง'],['pre','พรีออเดอร์']].map(([k,t])=>`<button class="btn ${flt==k?'':'g'}" onclick="flt='${k}';render()">${t}</button>`).join('')}</div>${grid(L)}`}
-function results(){const t=qs.trim().toLowerCase().split(/\s+/).filter(Boolean),L=t.length?P.filter(p=>{const h=hay(p);return t.every(x=>h.includes(x))}):[];
+function results(){const t=qs.trim().toLowerCase().split(/\s+/).filter(Boolean),L=t.length?VP().filter(p=>{const h=hay(p);return t.every(x=>h.includes(x))}):[];
  return `<h2 class="ph">ผลการค้นหา${qs.trim()?` “${esc(qs.trim())}”`:''} <span class="mu">(${L.length} รายการ)</span></h2>${t.length?grid(L):'<p class="mu">พิมพ์ชื่อสินค้า ชื่อหลานๆ หรือชื่อศิลปิน (ไทยหรืออังกฤษ)</p>'}`}
 function add(id){const p=prod(id),max=p.stock-(C.find(x=>x.id==id)?.qty||0);if(max<=0)return toast('ในตะกร้าครบตามสต็อกแล้ว');qm={id,q:1,max};mdl()}
 let qm;
@@ -73,3 +73,5 @@ function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.l
  ${o.status=='ยกเลิก'?'':`<div class="steps">${FLOW.map((s,k)=>`<span class="${k<=i?'on':''}">${k<i?'✓ ':''}${s}</span>`).join('')}</div>`}
  <div class="mu" style="margin:10px 0 4px">สินค้า ${n} รายการ · ของมาแล้ว ${g}/${n}</div><div class="bar"><i style="width:${g/n*100}%"></i></div>
  ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(lang=='en'&&x.en?x.en:x.name)}</b><div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}
+
+const VP=()=>P.filter(p=>!p.hide),inPair=(p,id)=>p.mid==id||((optList(p)||{items:[]}).items.some(x=>x.mid==id));
