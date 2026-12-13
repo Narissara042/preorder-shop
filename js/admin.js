@@ -1,8 +1,8 @@
 const ST=[...FLOW,'ยกเลิก'];
-const TABS=[['dash','Dashboard'],['prod','สินค้า'],['ord','คำสั่งซื้อ'],['stock','นับสต็อก'],['masc','หลานๆ & ศิลปิน'],['opt','Option List'],['users','ผู้ใช้งาน']];
+const TABS=[['dash','Dashboard'],['prod','สินค้า'],['entry','เพิ่มคำสั่งซื้อ'],['ord','ข้อมูลคำสั่งซื้อ'],['stock','นับสต็อก'],['masc','หลานๆ & ศิลปิน'],['opt','Option List'],['users','ผู้ใช้งาน']];
 const GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function admin(){const T=TABS.filter(([k])=>can(k));if(!can(tab))tab=T[0][0];
- return `<div class="adh"><div><h2>${esc(S.title)} — หลังบ้าน</h2><p>${esc(me.name)} · ${ROLE[me.role]||''} · ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p></div>${can('set')?`<button class="gear ${tab=='set'?'on':''}" onclick="tab='set';editId=null;eM=null;render()" aria-label="ตั้งค่า" title="ตั้งค่า">${GEAR}</button>`:''}</div><div class="atabs">${T.map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';editId=null;eM=null;render()">${t}</button>`).join('')}</div>`+({dash:aDash,prod:aProd,ord:aOrd,stock:aStock,masc:aMasc,opt:aOpt,users:aUsers,set:aSet}[tab])()}
+ return `<div class="adh"><div><h2>${esc(S.title)} — หลังบ้าน</h2><p>${esc(me.name)} · ${ROLE[me.role]||''} · ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p></div>${can('set')?`<button class="gear ${tab=='set'?'on':''}" onclick="tab='set';editId=null;eM=null;render()" aria-label="ตั้งค่า" title="ตั้งค่า">${GEAR}</button>`:''}</div><div class="atabs">${T.map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';editId=null;eM=null;render()">${t}</button>`).join('')}</div>`+({dash:aDash,prod:aProd,entry:aEntry,ord:aOrd,stock:aStock,masc:aMasc,opt:aOpt,users:aUsers,set:aSet}[tab])()}
 const PAID=['รับยอดแล้ว','ได้ของแล้ว','จัดส่งแล้ว'];
 const icost=i=>(i.cost??(prod(i.id)||{}).cost??0)*i.qty;
 function aDash(){const live=O.filter(o=>o.status!='ยกเลิก'),paid=O.filter(o=>PAID.includes(o.status)),pend=O.filter(o=>o.status=='รอตรวจสลิป');
@@ -10,7 +10,7 @@ function aDash(){const live=O.filter(o=>o.status!='ยกเลิก'),paid=O.f
  const sold={};live.forEach(o=>o.items.forEach(i=>{sold[i.id]=(sold[i.id]||0)+i.qty}));
  const top=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5),low=P.filter(p=>p.stock<=5).sort((a,b)=>a.stock-b.stock).slice(0,6),nocost=P.filter(p=>!p.cost&&!p.hide).length;
  const K=(l,v,c='')=>`<div class="kpi ${c}"><div class="mu">${l}</div><b>${v}</b></div>`;
- return `<div class="kpis">${K('ลูกค้า',new Set(live.map(o=>o.user||o.phone)).size)}${K('ออเดอร์',live.length)}${K('มูลค่าออเดอร์',fmt(val))}${K('รายได้ทั้งหมด (Income)',fmt(inc))}${K('ต้นทุนสินค้า',fmt(cost))}${K('กำไร / ขาดทุน',(pf<0?'−':pf>0?'+':'')+fmt(Math.abs(pf)),pf<0?'neg':pf>0?'pos':'')}</div>
+ return `<div class="kpis">${K('ลูกค้า',new Set(live.map(o=>o.user||o.cu||o.phone||o.name)).size)}${K('ออเดอร์',live.length)}${K('มูลค่าออเดอร์',fmt(val))}${K('รายได้ทั้งหมด (Income)',fmt(inc))}${K('ต้นทุนสินค้า',fmt(cost))}${K('กำไร / ขาดทุน',(pf<0?'−':pf>0?'+':'')+fmt(Math.abs(pf)),pf<0?'neg':pf>0?'pos':'')}</div>
  <div class="pn2"><div class="card"><h3 style="margin-top:0">ภาพรวมร้าน</h3><p>${esc(S.title)}<br><span class="mu">สินค้า ${P.length} รายการ · หลานๆ/ศิลปิน ${M.length} คู่</span></p>
  <div class="note">รายได้นับเฉพาะออเดอร์ที่ยืนยันรับยอดแล้ว (รับยอดแล้ว / ได้ของแล้ว / จัดส่งแล้ว) · ต้นทุนคิดจากต้นทุนต่อชิ้น × จำนวน ณ เวลาที่สั่ง · ออเดอร์ที่รอตรวจสลิป ${pend.length} รายการ (${fmt(pend.reduce((a,o)=>a+o.total,0))}) ยังไม่นับเป็นรายได้${nocost?`<br>⚠ มีสินค้า ${nocost} รายการที่ยังไม่ใส่ต้นทุน กำไรอาจคลาดเคลื่อน`:''}</div>
  <h4>สินค้าขายดี</h4>${top.length?`<ul>${top.map(([id,q])=>`<li>${esc((prod(id)||{}).name||'#'+id)} — ${q} ชิ้น</li>`).join('')}</ul>`:'<p class="mu">ยังไม่มียอดขาย</p>'}</div>
@@ -79,27 +79,31 @@ function aOpt(){if(olf)setTimeout(()=>{const e=document.getElementById('ol-'+olf
 function addOI(id){const l=OL.find(x=>x.id==id),n=$('#oi-'+id).value.trim();if(!n)return;wl({...l,items:[...l.items,{n,mid:matchPair(n,id=='mascot'?'m':'a')}]})}
 function delOI(id,i){const l=OL.find(x=>x.id==id);wl({...l,items:l.items.filter((_,j)=>j!=i)})}
 function delP(id){if(confirm('ลบสินค้านี้?')){P=P.filter(p=>p.id!=id);C=C.filter(l=>l.id!=id);db.collection('products').doc(String(id)).delete();sv('c',C)}}
-function aOrd(){if(!O.length)return '<div class="card">ยังไม่มีคำสั่งซื้อ</div>';
- return `<div class="row" style="margin-bottom:10px"><button class="btn g" onclick="csv()">ดาวน์โหลด CSV</button></div>`+O.map(o=>`<div class="card" style="margin-bottom:10px"><div class="row"><b>${o.id}</b><span class="mu">${new Date(o.date).toLocaleString('th-TH')}</span><select class="sp" style="width:auto" onchange="setSt('${o.id}',this.value)">${ST.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select></div>
- <div>${o.items.map((i,k)=>`<label style="display:flex;gap:6px;align-items:center;margin:2px 0;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto" ${i.got?'checked':''} onchange="setGot('${o.id}',${k},this.checked)">${esc(i.name)} ×${i.qty} <span class="mu">(${i.type=='pre'?'พรีฯ':'พร้อมส่ง'}) · ของมาแล้ว</span></label>`).join('')}</div>
- <div class="mu">${esc(o.name)} · ${esc(o.phone)} · ${esc(o.addr)}<br>ชำระ: ${{promptpay:'พร้อมเพย์',transfer:'โอน',cod:'ปลายทาง'}[o.method]}</div>
- <div class="row"><b>${fmt(o.total)}</b>${o.slip?`<a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิป</a>`:''}</div></div>`).join('')}
+let oq='',orf='',ost='';
+const lineOf=i=>i.line??i.price*i.qty,sg=v=>(v<0?'−':'')+fmt(Math.abs(v));
+const oRows=()=>{const q=oq.toLowerCase();return O.filter(o=>(!orf||o.round==orf)&&(!ost||o.status==ost)&&(!q||[o.id,o.name,o.cu,...o.items.flatMap(i=>[i.name,i.opt])].join(' ').toLowerCase().includes(q)))};
+function oTbl(){return oRows().map(o=>o.items.map((i,k)=>{const ln=lineOf(i),full=(i.cost||0)*i.qty,f=k==0;
+ return `<tr class="${f?'ofirst':''}"><td>${f?`<b>${esc(o.id)}</b>`:''}</td><td>${f?`${esc(o.name)}${o.cu?`<div class="mu">${esc(o.cu)}</div>`:''}`:''}</td><td><label class="ck"><input type="checkbox" style="width:auto" ${i.got?'checked':''} onchange="setGot('${o.id}',${k},this.checked)"> ${esc(i.name)}</label></td><td>${esc(i.opt||'')}</td><td>${i.qty}</td><td>${fmt(ln)}</td><td>${f?esc(o.ship||(o.addr?'Shipping':'')):''}</td><td>${fmt(full)}</td><td>${sg(full-ln)}</td><td>${f?esc(o.round||''):''}</td><td>${f?`<select style="width:auto" onchange="setSt('${o.id}',this.value)">${ST.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select>`:''}</td><td>${f?esc(o.note||''):''}</td><td style="white-space:nowrap">${f?`<button class="btn g sm" onclick="editOrder('${o.id}')">แก้ไข</button> <button class="btn g sm" onclick="delOrder('${o.id}')">ลบ</button>${o.slip?` <a href="${esc(o.slip)}" target="_blank" rel="noopener">สลิป</a>`:''}`:''}</td></tr>`}).join('')+`<tr class="osum"><td colspan="13">${o.disc?`ส่วนลด −${fmt(o.disc)} · `:''}รวมสุทธิ <b>${fmt(o.total)}</b></td></tr>`).join('')||'<tr><td colspan="13" class="mu">ไม่พบคำสั่งซื้อ</td></tr>'}
+function aOrd(){const rounds=[...new Set(O.map(o=>o.round).filter(Boolean))];
+ return `<div class="ahd"><div><h3>ข้อมูลคำสั่งซื้อ</h3><div class="mu" style="font-size:12px">${O.length} ออเดอร์</div></div><div class="row sp"><input placeholder="ค้นหา Order No. / ชื่อ / สินค้า / option" value="${esc(oq)}" oninput="oq=this.value;$('#ob').innerHTML=oTbl()" style="width:250px"><select style="width:auto" onchange="orf=this.value;$('#ob').innerHTML=oTbl()"><option value="">ทุกรอบ</option>${rounds.map(r=>`<option ${r==orf?'selected':''}>${esc(r)}</option>`).join('')}</select><select style="width:auto" onchange="ost=this.value;$('#ob').innerHTML=oTbl()"><option value="">ทุกสถานะ</option>${ST.map(s=>`<option ${s==ost?'selected':''}>${s}</option>`).join('')}</select><button class="btn" onclick="newOrder()">+ เพิ่มคำสั่งซื้อ</button><button class="btn g" onclick="csv()">ดาวน์โหลด CSV</button></div></div>
+ <div class="card ov"><table class="otbl"><thead><tr><th>Order No.</th><th>Name</th><th>Order</th><th>Option</th><th>Qty</th><th>Price</th><th>Pickup / Shipping</th><th>ราคาเต็ม</th><th>จ่ายเอง</th><th>Round</th><th>Status</th><th>Noted</th><th></th></tr></thead><tbody id="ob">${oTbl()}</tbody></table></div>`}
 function setSt(id,s){const o=O.find(x=>x.id==id),was=o.status=='ยกเลิก',now=s=='ยกเลิก';
  if(now&&!was)o.items.forEach(i=>{const p=prod(i.id);if(p)p.stock+=i.qty});
  if(!now&&was)o.items.forEach(i=>{const p=prod(i.id);if(p)p.stock=Math.max(0,p.stock-i.qty)});
  o.status=s;wo(o);if(now!=was)o.items.forEach(i=>{const p=prod(i.id);p&&wp(p)})}
-function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const r=[['เลขที่','วันที่','ชื่อ','โทร','ที่อยู่','รายการ','ยอดรวม','ชำระ','สถานะ'].map(q).join(',')];
- O.forEach(o=>r.push([o.id,o.date,o.name,o.phone,o.addr,o.items.map(i=>i.name+'x'+i.qty).join('; '),o.total,o.method,o.status].map(q).join(',')));
+function delOrder(id){const o=O.find(x=>x.id==id);if(!o||!confirm('ลบออเดอร์ '+id+' ?'))return;if(o.status!='ยกเลิก')adjStock(o.items,[]);db.collection('orders').doc(id).delete()}
+function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',r=[['Order No.','Name','Username','Order','Option','Qty','Price','Pickup/Shipping','ราคาเต็ม','จ่ายเอง','Round','Status','Discount','Noted'].map(q).join(',')];
+ oRows().forEach(o=>o.items.forEach((i,k)=>{const ln=lineOf(i),full=(i.cost||0)*i.qty;r.push([o.id,o.name,o.cu||'',i.name,i.opt||'',i.qty,ln,o.ship||'',full,full-ln,o.round||'',o.status,k?'':(o.disc||0),k?'':(o.note||'')].map(q).join(','))}));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download='orders.csv';a.click()}
 function setGot(id,k,v){O.find(x=>x.id==id).items[k].got=v;wo(O.find(x=>x.id==id));toast('อัปเดตแล้ว')}
 const ROLES=[['owner','เจ้าของ'],['staff','พนักงาน'],['customer','ลูกค้า']];
 function aUsers(){return `<div class="card ov"><table><tr><th>อีเมล</th><th>ชื่อ</th><th>สิทธิ์</th></tr>${U.map((u,i)=>`<tr><td>${esc(u.email)}</td><td>${esc(u.name)}</td><td><select style="width:auto" ${u.id==me.user?'disabled':''} onchange="setRole(${i},this.value)">${ROLES.map(([v,t])=>`<option value="${v}" ${u.role==v?'selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</table></div><p class="mu">เจ้าของ: ทุกเมนู · พนักงาน: นับสต็อก + คำสั่งซื้อ · ลูกค้า: ดูออเดอร์ของตัวเอง<br>ให้พนักงานสมัครสมาชิกเองก่อน แล้วมาเปลี่ยนสิทธิ์ที่นี่</p>`}
 function setRole(i,v){U[i].role=v;db.collection('users').doc(U[i].id).set({email:U[i].email,name:U[i].name,role:v});toast('บันทึกสิทธิ์แล้ว')}
-function aSet(){return themeCard()+`<div class="card" style="max-width:520px;margin-top:12px"><label>ชื่อร้าน (แสดงที่หัวเว็บและ footer)</label><input id="st" value="${esc(S.title)}">
+function aSet(){return themeCard()+`<div class="card" style="max-width:520px;margin-top:12px"><label>ชื่อร้าน (แสดงที่หัวเว็บและ footer)</label><input id="st" value="${esc(S.title)}"><label>รหัสอีเวนต์ (นำหน้า Order No. เช่น HF001)</label><input id="sev" value="${esc(S.evCode||'HF')}">
  <label>รูปแบนเนอร์หัวเว็บ</label><input type="file" accept="image/*" onchange="fit(this.files[0],1400,d=>{S.banner=d;toast('เลือกรูปแล้ว กดบันทึก')})"><button class="btn g" style="margin-top:6px" onclick="S.banner='';saveS();nav()">ลบแบนเนอร์</button>
  <label>ข้อมูลบัญชี / พร้อมเพย์ (แสดงในหน้าชำระเงิน)</label><textarea id="sb" rows="3">${esc(S.bank)}</textarea>
  <label>รูป QR ร้าน</label><input type="file" accept="image/*" onchange="fit(this.files[0],500,d=>{S.qr=d;toast('เลือก QR แล้ว กดบันทึก')})">
- <button class="btn w" onclick="S.title=$('#st').value||S.title;S.bank=$('#sb').value;saveS();toast('บันทึกแล้ว');nav()">บันทึกการตั้งค่า</button>
+ <button class="btn w" onclick="S.title=$('#st').value||S.title;S.evCode=$('#sev').value.trim()||'HF';S.bank=$('#sb').value;saveS();toast('บันทึกแล้ว');nav()">บันทึกการตั้งค่า</button>
  <button class="btn g w" onclick="if(confirm('ล้างข้อมูลทั้งหมดในเครื่องนี้?')){localStorage.clear();location.reload()}">รีเซ็ตข้อมูล</button></div>`}
 const nextSku=()=>'P'+String(Math.max(0,...P.map(x=>parseInt(String(skuOf(x)).slice(1))||0))+1).padStart(3,'0');
 
@@ -122,3 +126,55 @@ function themeCard(){const t=S.theme||{};return `<div class="card" style="max-wi
  <button class="btn w" onclick="saveS();toast('บันทึกสีแล้ว')">บันทึกสี</button></div>`}
 function setTh(k,v){S.theme={...S.theme,[k]:v};applyTheme()}
 function setPreset(k){S.theme={...PRESETS[k]};applyTheme();render()}
+
+let ED=null;
+const normU=s=>String(s||'').trim().replace(/^@/,'').toLowerCase(),newLine=()=>({pid:'',opt:'',qty:1,price:0}),blankED=()=>({id:'',cu:'',name:'',ship:'Pickup',lines:[newLine()],disc:0,round:(O.find(o=>o.round)||{}).round||'',note:'',pay:'ยังไม่จ่าย',merge:''});
+const unit=l=>{const p=prod(l.pid);return p&&!p.pm?p.price:0};
+const optCtl=(p,l,i)=>{if(!p)return '<input disabled placeholder="เลือกสินค้าก่อน">';const o=optList(p);
+ if(p.opt=='text')return `<input placeholder="ระบุเอง (เช่น ชื่อเมม)" value="${esc(l.opt)}" oninput="ED.lines[${i}].opt=this.value">`;
+ if(o)return `<select onchange="ED.lines[${i}].opt=this.value"><option value="">— เลือก —</option>${o.items.map(x=>`<option ${x.n==l.opt?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`;
+ return '<input disabled value="ไม่มีตัวเลือก">'};
+const lineHtml=(l,i)=>`<div class="eln"><div><label>Item</label><select onchange="lnItem(${i},this.value)"><option value="">— เลือกสินค้า —</option>${P.map(x=>`<option value="${x.id}" ${x.id==l.pid?'selected':''}>${esc(x.name)} — ${x.pm?'ใส่เอง':fmt(x.price)}</option>`).join('')}</select></div>
+ <div><label>Option</label>${optCtl(prod(l.pid),l,i)}</div><div><label>Qty</label><input type="number" min="1" value="${l.qty}" oninput="lnQty(${i},this.value)"></div>
+ <div><label>Price (แก้ไขได้)</label><input type="number" min="0" id="elp-${i}" value="${l.price}" oninput="ED.lines[${i}].price=+this.value||0;eSum()"></div>
+ <div><label>&nbsp;</label><button class="btn rm" ${ED.lines.length<2?'disabled':''} onclick="delLine(${i})">ลบ</button></div></div>`;
+const linesHtml=()=>ED.lines.map(lineHtml).join('');
+function lnItem(i,v){const l=ED.lines[i];l.pid=+v||'';l.opt='';l.price=unit(l)*l.qty;$('#el').innerHTML=linesHtml();eSum()}
+function lnQty(i,v){const l=ED.lines[i];l.qty=Math.max(1,+v||1);if(l.pid&&!(prod(l.pid)||{}).pm){l.price=unit(l)*l.qty;$('#elp-'+i).value=l.price}eSum()}
+function addLine(){ED.lines.push(newLine());$('#el').innerHTML=linesHtml();eSum()}
+function delLine(i){if(ED.lines.length<2)return;ED.lines.splice(i,1);$('#el').innerHTML=linesHtml();eSum()}
+function eSum(){const e=$('#esum');if(!e)return;const s=ED.lines.reduce((a,l)=>a+(+l.price||0),0);e.innerHTML=`รวมสินค้า ${fmt(s)} · ส่วนลด −${fmt(ED.disc||0)} · <b>สุทธิ ${fmt(s-(ED.disc||0))}</b>`}
+function euCh(init){const box=$('#eci');if(!box)return;const k=normU(ED.cu),mine=k?O.filter(o=>normU(o.cu||o.name)==k):[];
+ if(!mine.length||ED.id){ED.merge='';box.innerHTML='';return}
+ if(!init&&!ED.name){ED.name=mine[0].name||'';$('#enm').value=ED.name;ED.ship=mine[0].ship||ED.ship;$('#esh').value=ED.ship}
+ box.innerHTML=`<div class="note">พบลูกค้าเดิม: <b>${esc(mine[0].name)}</b> · ออเดอร์เดิม ${mine.map(o=>o.id).join(', ')}<br><label style="display:inline;color:inherit">เพิ่มรายการเข้าออเดอร์เดิม: <select id="emg" style="width:auto" onchange="ED.merge=this.value"><option value="">สร้างออเดอร์ใหม่</option>${mine.map(o=>`<option ${ED.merge==o.id?'selected':''}>${o.id}</option>`).join('')}</select></label></div>`}
+function aEntry(){if(!ED)ED=blankED();const E=ED,custs=[...new Map(O.filter(o=>o.cu||o.name).map(o=>[normU(o.cu||o.name),o.cu||o.name])).values()],rounds=[...new Set(['Pre 5','Walk in 2','Walk in 5','หาร Box','Gasha','Lucky','Card',...O.map(o=>o.round).filter(Boolean)])];
+ setTimeout(()=>{euCh(true);eSum()},0);
+ return `<div class="card"><h3 style="margin-top:0">${E.id?'แก้ไขคำสั่งซื้อ '+esc(E.id):'เพิ่มคำสั่งซื้อ (Order Entry)'}</h3><p class="mu">ค้นหา username ก่อน ถ้ามีแล้วให้ reuse customer/order เดิม; ถ้าไม่มีให้สร้างใหม่</p>
+ <div class="row3"><div><label>Customer username</label><input id="ecu" list="dl-cu" placeholder="@username" value="${esc(E.cu)}" oninput="ED.cu=this.value;euCh()"><datalist id="dl-cu">${custs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div><label>Customer name</label><input id="enm" value="${esc(E.name)}" oninput="ED.name=this.value"></div><div><label>Pickup / Shipping</label><select id="esh" onchange="ED.ship=this.value"><option ${E.ship=='Pickup'?'selected':''}>Pickup</option><option ${E.ship=='Shipping'?'selected':''}>Shipping</option></select></div></div>
+ <div id="eci"></div><hr class="hr"><div id="el">${linesHtml()}</div><button class="btn g" onclick="addLine()">+ เพิ่มสินค้า</button>
+ <div class="row3" style="margin-top:14px"><div><label>รอบพรี (Round)</label><input list="dl-rd" value="${esc(E.round)}" oninput="ED.round=this.value"><datalist id="dl-rd">${rounds.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
+ <div><label>Discount (฿)</label><input type="number" min="0" value="${E.disc||''}" placeholder="0" oninput="ED.disc=+this.value||0;eSum()"></div><div><label>Payment status</label><select onchange="ED.pay=this.value">${['ยังไม่จ่าย','จ่ายแล้ว'].map(s=>`<option ${E.pay==s?'selected':''}>${s}</option>`).join('')}</select></div></div>
+ <label>หมายเหตุ / Noted</label><input value="${esc(E.note)}" oninput="ED.note=this.value"><div class="esum" id="esum"></div>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="saveOrder()">บันทึก Order</button><button class="btn g" onclick="custMsg()">ดูข้อความลูกค้า</button><button class="btn g" onclick="ED=null;render()">ล้างฟอร์ม</button></div></div>`}
+function newOrder(){ED=blankED();tab='entry';render()}
+function editOrder(id){const o=O.find(x=>x.id==id);ED={id:o.id,cu:o.cu||'',name:o.name||'',ship:o.ship||(o.addr?'Shipping':'Pickup'),lines:o.items.map(i=>({pid:i.id,opt:i.opt||'',qty:i.qty,price:lineOf(i)})),disc:o.disc||0,round:o.round||'',note:o.note||'',pay:PAID.includes(o.status)?'จ่ายแล้ว':'ยังไม่จ่าย',merge:''};tab='entry';render()}
+const nextOid=()=>{const c=S.evCode||'HF';return c+String(Math.max(0,...O.map(o=>o.id.startsWith(c)&&/^\d+$/.test(o.id.slice(c.length))?+o.id.slice(c.length):0))+1).padStart(3,'0')};
+function adjStock(a,b){const d={};a.forEach(i=>{d[i.id]=(d[i.id]||0)-i.qty});b.forEach(i=>{d[i.id]=(d[i.id]||0)+i.qty});for(const id in d){const p=prod(id);if(p&&d[id])wp({...p,stock:Math.max(0,p.stock-d[id])})}}
+function saveOrder(){const E=ED,name=E.name.trim(),cu=E.cu.trim();
+ if(!name&&!cu)return toast('กรอก Customer username หรือชื่อลูกค้า');
+ if(E.lines.some(l=>!l.pid))return toast('เลือกสินค้าให้ครบทุกรายการ');
+ for(const l of E.lines){const p=prod(l.pid);if(p.opt!='none'&&p.opt!='text'&&optList(p)&&!l.opt)return toast('เลือก Option ของ '+p.name)}
+ const items=E.lines.map(l=>{const p=prod(l.pid);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',price:p.price,qty:l.qty,cost:p.cost||0,line:+l.price||0,opt:l.opt||'',type:p.type,got:false}});
+ const net=(a,d)=>a.reduce((s,i)=>s+lineOf(i),0)-d;let o;
+ if(E.merge){const t=O.find(x=>x.id==E.merge);o={...t,items:[...t.items,...items],disc:(t.disc||0)+(E.disc||0),note:[t.note,E.note.trim()].filter(Boolean).join(' / ')};o.total=net(o.items,o.disc);adjStock([],items)}
+ else if(E.id){const old=O.find(x=>x.id==E.id);items.forEach((it,i)=>{const pv=old.items[i];if(pv&&pv.id==it.id&&pv.opt==it.opt)it.got=pv.got});
+  o={...old,cu,name,ship:E.ship,items,disc:E.disc||0,round:E.round.trim(),note:E.note.trim()};o.total=net(items,o.disc);const paid=PAID.includes(old.status);
+  if(E.pay=='จ่ายแล้ว'&&!paid)o.status='รับยอดแล้ว';if(E.pay=='ยังไม่จ่าย'&&paid)o.status='รอตรวจสลิป';if(old.status!='ยกเลิก')adjStock(old.items,items)}
+ else{o={id:nextOid(),user:'',cu,name,phone:'',addr:'',ship:E.ship,method:'manual',slip:'',date:new Date().toISOString(),src:'manual',items,disc:E.disc||0,round:E.round.trim(),note:E.note.trim(),status:E.pay=='จ่ายแล้ว'?'รับยอดแล้ว':'รอตรวจสลิป'};o.total=net(items,o.disc);adjStock([],items)}
+ wo(o);ED=null;toast('บันทึก '+o.id+' แล้ว');tab='ord';render()}
+function custMsg(){const E=ED,ls=E.lines.filter(l=>l.pid);if(!ls.length)return toast('เลือกสินค้าก่อน');const s=ls.reduce((a,l)=>a+(+l.price||0),0);
+ const t=`สรุปออเดอร์${E.id?' '+E.id:''}\nชื่อ: ${E.name||E.cu}${E.cu&&E.name?' ('+E.cu+')':''}\nรับของ: ${E.ship}${E.round?'\nรอบ: '+E.round:''}\n\n`+ls.map((l,i)=>`${i+1}) ${prod(l.pid).name}${l.opt?' ('+l.opt+')':''} ×${l.qty} = ${fmt(l.price)}`).join('\n')+(E.disc?`\nส่วนลด −${fmt(E.disc)}`:'')+`\nยอดรวม ${fmt(s-(E.disc||0))}`+(E.note?`\nหมายเหตุ: ${E.note}`:'')+'\nขอบคุณค่ะ 💗';
+ const m=$('#md');m.hidden=false;m.innerHTML=`<div class="mb"><div class="card" style="max-width:520px;width:100%"><h3 style="margin-top:0">ข้อความถึงลูกค้า</h3><textarea id="cmsg" rows="12" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="cpMsg()">คัดลอก</button><button class="btn g" onclick="$('#md').hidden=true">ปิด</button></div></div></div>`}
+function cpMsg(){const e=$('#cmsg');e.select();try{navigator.clipboard.writeText(e.value)}catch(x){document.execCommand('copy')}toast('คัดลอกแล้ว')}
