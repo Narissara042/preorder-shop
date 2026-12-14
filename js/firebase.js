@@ -12,7 +12,7 @@ db.collection('mascots').onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>a.
 const sd=(n,f)=>db.collection('settings').doc(n).onSnapshot(s=>{if(s.exists)f(s.data());refresh()},console.error);
 sd('shop',d=>{S.title=d.title||S.title;S.bank=d.bank||S.bank;S.theme=d.theme||{};S.evCode=d.evCode||'HF'});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
 auth.onAuthStateChanged(async u=>{
- unsubO&&unsubO();unsubU&&unsubU();O=[];U=[];
+ unsubO&&unsubO();unsubU&&unsubU();O=[];U=[];if(typeof resetNotif=='function')resetNotif();
  if(!u){me=null;amode='in';return refresh()}
  const ref=db.collection('users').doc(u.uid);let s=await ref.get().catch(()=>null);
  if(!s||!s.exists){const b={email:u.email,name:pendName||u.displayName||u.email};
@@ -21,6 +21,6 @@ auth.onAuthStateChanged(async u=>{
  const d=s&&s.exists?s.data():{};
  me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified};
  const c=db.collection('orders');
- unsubO=(isAdm()?c:c.where('user','==',u.uid)).onSnapshot(q=>{O=q.docs.map(x=>x.data()).sort((a,b)=>b.date.localeCompare(a.date));refresh()},console.error);
+ unsubO=(isAdm()?c:c.where('user','==',u.uid)).onSnapshot(q=>{O=q.docs.map(x=>x.data()).sort((a,b)=>b.date.localeCompare(a.date));if(typeof notifyNew=='function')notifyNew();refresh()},console.error);
  if(me.role=='owner')unsubU=db.collection('users').onSnapshot(q=>{U=q.docs.map(x=>({id:x.id,...x.data()}));refresh()},console.error);
  if((location.hash||'#shop')=='#login'){amode='in';const t=nextR=='checkout'?'checkout':isAdm()?'admin':'shop';nextR='shop';go(t)}else refresh()});

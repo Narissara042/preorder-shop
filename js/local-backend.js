@@ -26,5 +26,6 @@ const auth={get currentUser(){return cur},onAuthStateChanged:f=>{lis.push(f);set
   a[e]={uid:'u'+Date.now(),email:e,pw:p};localStorage.setItem('fs:acct',JSON.stringify(a));const u=mk(a[e]);setCur(u);return{user:u}},
  signInWithEmailAndPassword:async(e,p)=>{const a=accts()[e.toLowerCase()];if(!a||a.pw!=p)throw{code:'auth/invalid-credential'};setCur(mk(a))},
  signInWithPopup:async()=>{throw{code:'local'}},signOut:async()=>setCur(null)};
+addEventListener('storage',e=>{if(e.key&&e.key.startsWith(K))notify()});
 window.firebase={initializeApp(){},auth:Object.assign(()=>auth,{GoogleAuthProvider:function(){}}),firestore:Object.assign(()=>({collection:c=>col(c),batch}),{FieldValue:{increment:n=>({__inc:n})}})};
 })();
