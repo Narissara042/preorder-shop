@@ -72,14 +72,14 @@ function verifyBox(){return `<div class="card" style="max-width:440px;margin:aut
 async function chkVerify(){const u=auth.currentUser;await u.reload();await auth.currentUser.getIdToken(true);if(!auth.currentUser.emailVerified)return toast('ยังไม่พบการยืนยัน ลองใหม่อีกครั้ง');
  await db.collection('users').doc(me.user).update({role:'owner'}).catch(()=>{});location.reload()}
 async function resend(){try{await auth.currentUser.sendEmailVerification();toast('ส่งอีเมลแล้ว')}catch(e){toast('ส่งบ่อยเกินไป ลองใหม่ภายหลัง')}}
-const MSG={'รอตรวจสลิป':['⏳','ร้านกำลังตรวจสอบสลิปของคุณ'],'รับยอดแล้ว':['✅','ร้านได้รับยอดโอนแล้ว กำลังเตรียมสินค้า'],'ได้ของแล้ว':['📦','ร้านได้รับสินค้าครบแล้ว เตรียมจัดส่ง'],'จัดส่งแล้ว':['🚚','สินค้าจัดส่งแล้ว'],'ยกเลิก':['❌','ออเดอร์นี้ถูกยกเลิก']};
+const MSG={'รอตรวจสลิป':['⏳','ร้านกำลังตรวจสอบสลิปของคุณ'],'รับยอดแล้ว':['✅','ร้านได้รับยอดโอนแล้ว กำลังเตรียมสินค้า'],'ได้ของแล้ว':['📦','ร้านได้รับสินค้าครบแล้ว เตรียมจัดส่ง'],'จัดส่งแล้ว':['🚚','สินค้าจัดส่งแล้ว'],'ยกเลิก':['❌','ออเดอร์นี้ถูกยกเลิก'],'รับยอดบางส่วน':['🟡','ร้านได้รับยอดบางรายการแล้ว']};
 function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return `<div class="card">ยังไม่มีออเดอร์ <button class="btn" onclick="go('shop')">เลือกสินค้า</button></div>`;
- return L.map(o=>{const i=FLOW.indexOf(o.status),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
+ return L.map(o=>{const i=o.status=='รับยอดบางส่วน'?0:FLOW.indexOf(o.status),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
  return `<div class="card oc"><div class="row"><div><div class="mu">หมายเลขออเดอร์</div><b class="ono">${esc(o.id)}</b></div><div class="sp" style="text-align:right"><div class="mu">${new Date(o.date).toLocaleDateString(lang=='en'?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'})}</div><b>${fmt(o.total)}</b></div></div>
  <div class="stt">${m[0]} <b>${esc(o.status)}</b><span>${m[1]}</span></div>
  ${o.status=='ยกเลิก'?'':`<div class="steps">${FLOW.map((s,k)=>`<span class="${k<=i?'on':''}">${k<i?'✓ ':''}${s}</span>`).join('')}</div>`}
  <div class="mu" style="margin:10px 0 4px">สินค้า ${n} รายการ · ของมาแล้ว ${g}/${n}</div><div class="bar"><i style="width:${g/n*100}%"></i></div>
- ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(lang=='en'&&x.en?x.en:x.name)}</b>${x.opt?`<div class="mu">${esc(x.opt)}</div>`:''}<div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}
+ ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(lang=='en'&&x.en?x.en:x.name)}</b>${x.opt?`<div class="mu">${esc(x.opt)}</div>`:''}${x.st?`<div class="mu">• ${esc(x.st)}</div>`:''}<div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}
 
 const VP=()=>P.filter(p=>!p.hide),inPair=(p,id)=>p.mid==id||((optList(p)||{items:[]}).items.some(x=>x.mid==id));
 
