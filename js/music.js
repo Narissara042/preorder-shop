@@ -29,5 +29,5 @@ let armed=false,userOff=false;
 function armAuto(){if(armed)return;armed=true;const go=e=>{if(e.target&&e.target.closest&&e.target.closest('#mp'))return rm();rm();if(S.music&&S.music.auto===false)return;if(!ytp&&trk().length)init(true)},rm=()=>{['pointerdown','keydown'].forEach(n=>document.removeEventListener(n,go,true))};['pointerdown','keydown'].forEach(n=>document.addEventListener(n,go,true))}
 window.mpSync=()=>{const h=el('mp');if(!h)return;const L=trk(),s=JSON.stringify(L.map(t=>t.u));
  if(!L.length){h.hidden=true;document.body.classList.remove('hasmp');if(ytp&&ready)try{ytp.pauseVideo()}catch(e){}playing=false;return}
- h.hidden=false;document.body.classList.add('hasmp');if(!h.firstChild)build();armAuto();if(s!==sig){const first=sig==='';sig=s;if(!first){idx=0;if(ytp&&ready)go(L[0])}}ui()};
+ h.hidden=false;document.body.classList.add('hasmp');{const s=el('mps');if(s&&(s.textContent=='กด ▶ เพื่อเริ่มเล่น'||s.textContent=='Press ▶ to play'))s.textContent=TT('กด ▶ เพื่อเริ่มเล่น')}h.querySelectorAll('[title],[aria-label]').forEach(e=>{['title','aria-label'].forEach(a=>{const k='o'+a.replace('-','');if(e.hasAttribute(a)){if(!e.dataset[k])e.dataset[k]=e.getAttribute(a);e.setAttribute(a,TT(e.dataset[k]))}})});if(!h.firstChild)build();armAuto();if(s!==sig){const first=sig==='';sig=s;if(!first){idx=0;if(ytp&&ready)go(L[0])}}ui()};
 })();
