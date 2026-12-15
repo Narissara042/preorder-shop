@@ -1,10 +1,10 @@
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let pendName='',unsubO=null,unsubU=null;
-const wl=l=>db.collection('optlists').doc(l.id).set(l);
-const wm=m=>db.collection('mascots').doc(String(m.id)).set(m);
-const wp=p=>db.collection('products').doc(String(p.id)).set(p),wo=o=>db.collection('orders').doc(o.id).set(o);
-function saveS(){const s=db.collection('settings');s.doc('shop').set({title:S.title,tag:S.tag||'',chart:S.chart||{pal:'pastel',n:6},bank:S.bank,theme:S.theme||{},evCode:S.evCode||'HF',music:S.music||{on:false,tracks:[]}});s.doc('qr').set({d:S.qr||''});s.doc('banner').set({d:S.banner||''})}
+const wl=l=>{okSave();return db.collection('optlists').doc(l.id).set(l)};
+const wm=m=>{okSave();return db.collection('mascots').doc(String(m.id)).set(m)};
+const wp=p=>{okSave();return db.collection('products').doc(String(p.id)).set(p)},wo=o=>{okSave();return db.collection('orders').doc(o.id).set(o)};
+function saveS(){okSave();const s=db.collection('settings');s.doc('shop').set({title:S.title,tag:S.tag||'',chart:S.chart||{pal:'pastel',n:6},bank:S.bank,theme:S.theme||{},evCode:S.evCode||'HF',music:S.music||{on:false,tracks:[]}});s.doc('qr').set({d:S.qr||''});s.doc('banner').set({d:S.banner||''})}
 function refresh(){if(typeof render!='function'||!document.getElementById('app'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a))return;render()}
 db.collection('products').onSnapshot(s=>{P=s.docs.map(d=>{const p=d.data();return{...p,type:p.type||'ready'}});refresh()},console.error);
 db.collection('optlists').onSnapshot(s=>{OL=s.docs.map(d=>d.data()).sort((a,b)=>(a.id=='artist'?0:a.id=='mascot'?1:2)-(b.id=='artist'?0:b.id=='mascot'?1:2));refresh()},console.error);

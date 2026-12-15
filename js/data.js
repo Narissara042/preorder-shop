@@ -7,7 +7,7 @@ const seed=[
 {id:2,name:'อัลบั้มพรีออเดอร์ (ตัวอย่าง)',price:890,stock:50,type:'pre',img:'',eta:'ม.ค. 2027'},
 {id:3,name:'พวงกุญแจอะคริลิค (ตัวอย่าง)',price:150,stock:0,type:'ready',img:'',eta:''},
 {id:4,name:'ผ้าขนหนูคอนเสิร์ต (ตัวอย่าง)',price:450,stock:100,type:'pre',img:'',eta:'ก.พ. 2027'}];
-let P=[],M=[],OL=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',tag:'(Juniii working on it นะคั้บบบ)',chart:{pal:'pastel',n:6},banner:'',music:{on:true,tracks:[{t:'',u:'https://youtu.be/mNA2Gy_0alk'}]}},U=[],me=null,D=LS('d',{method:'promptpay'});
+let P=[],M=[],OL=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',tag:'(Juniii working on it นะคั้บบบ)',chart:{pal:'pastel',n:6},banner:'',music:{on:true,tracks:[{t:'',u:'https://www.youtube.com/watch?v=lTRZX6owdf8'}]}},U=[],me=null,D=LS('d',{method:'promptpay'});
 let flt='all',tab='dash',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='',pw='';
 const PAL=['#ffd6e7','#fff3bf','#ffc9de','#ffe8a3','#ffdce9','#fff0b3'];
 const avt=(t,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${PAL[i%PAL.length]}"/><text x="60" y="78" font-size="46" font-weight="700" text-anchor="middle" fill="#7a2b4d" font-family="sans-serif">${esc(t)}</text></svg>`);
@@ -18,7 +18,7 @@ const PERM={owner:['dash','stock','prod','entry','ord','masc','opt','users','set
 const can=t=>!!me&&(PERM[me.role]||[]).includes(t),isAdm=()=>!!me&&(PERM[me.role]||[]).length>0;
 const ph=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ddd"/><text x="100" y="115" font-size="60" text-anchor="middle">🛍️</text></svg>`);
 const img=p=>esc(p.img||ph());
-const toast=t=>{const e=$('#toast');e.textContent=TT(t);e.className='s';setTimeout(()=>e.className='',1600)};
+const toast=t=>{window._tt=Date.now();const e=$('#toast');e.textContent=TT(t);e.className='s';setTimeout(()=>e.className='',1600)};
 const go=r=>{location.hash=r};
 const prod=id=>P.find(p=>p.id==id);
 const cnt=()=>C.reduce((a,l)=>a+l.qty,0);
@@ -26,3 +26,5 @@ const sum=()=>C.reduce((a,l)=>a+l.qty*(prod(l.id)?.price||0),0);
 function fit(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(file)}
 
 const skuOf=p=>p.sku||'P'+String(p.id).padStart(3,'0').slice(-4);
+
+const okSave=(m='บันทึกเรียบร้อยแล้ว')=>{const t=Date.now();setTimeout(()=>{if((window._tt||0)<t)toast('✓ '+m)},400)};

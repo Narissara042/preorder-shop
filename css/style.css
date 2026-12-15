@@ -222,3 +222,9 @@ body.hasmp #side{bottom:64px}
 .vin .disc.cv{background-size:cover;background-position:center;background-repeat:no-repeat}
 .vin .cvd{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:var(--card);border:1px solid var(--bd)}
 .vin.hascv span{display:none}
+
+.mtk{border:1px solid var(--bd);border-radius:12px;padding:8px;margin:8px 0}.mtk .mrow{grid-template-columns:1fr 1fr;margin:4px 0}.mtk .mrow.m2{grid-template-columns:1fr 22px 32px}.mtk .mrow:last-child{grid-template-columns:1fr}
+.mbar .mpc button svg,.vin svg{display:block}.vin span{color:var(--tx)}.mbar .mpc button.big{color:#fff}
+.wlc{position:fixed;left:50%;top:78px;transform:translate(-50%,-30px);z-index:60;opacity:0;width:min(420px,calc(100vw - 24px));background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:16px;box-shadow:0 14px 40px #0003;padding:14px 18px;transition:.45s;pointer-events:none}
+.wlc.s{opacity:1;transform:translate(-50%,0)}.wlc b{display:block;font-size:16px}.wlc span{display:block;margin-top:4px;color:var(--mu);font-size:14px}
+#toast.s{background:var(--tx);color:var(--card)}
