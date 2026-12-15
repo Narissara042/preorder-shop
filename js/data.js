@@ -28,3 +28,5 @@ function fit(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Ima
 const skuOf=p=>p.sku||'P'+String(p.id).padStart(3,'0').slice(-4);
 
 const okSave=(m='บันทึกเรียบร้อยแล้ว')=>{const t=Date.now();setTimeout(()=>{if((window._tt||0)<t)toast('✓ '+m)},400)};
+
+const az=(arr,f)=>[...arr].sort((a,b)=>String(f(a)||'').localeCompare(String(f(b)||''),undefined,{sensitivity:'base',numeric:true}));
