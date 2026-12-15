@@ -209,3 +209,16 @@ body.hasmp{padding-bottom:64px}
 .vleg{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px;font-size:13px}.vleg li{display:flex;gap:6px;align-items:center;min-width:0}.vleg li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vleg i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
 .pie svg{flex:0 0 auto;max-width:100%}.leg i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px}
 @media(max-width:900px){#nav{flex:1 1 100%;justify-content:flex-end}header b{flex:1 1 0;min-width:0;font-size:16px}#wk{white-space:normal}}
+/* ===== v13 ===== */
+.wrap{display:block;max-width:none;padding-left:232px}
+#side{position:fixed;left:0;top:var(--hh,64px);bottom:0;width:232px;height:auto}
+body.hasmp #side{bottom:64px}
+.sh{margin:6px 0 0}.sh h3{margin:6px 0 2px;font-size:16px}
+.strip{margin-bottom:2px;gap:4px}.sc{gap:8px;padding:2px 4px}
+.av2{width:72px;gap:3px}.av2 img{width:52px;height:52px;border-width:2px}
+.av2 b{font-size:10px;letter-spacing:.3px}.av2 small{font-size:9px}
+.ar,.strip .ar{width:28px;height:28px;margin-top:0;align-self:center}
+@media(max-width:900px){.wrap{padding-left:0}#side{position:static;width:auto;bottom:auto}body.hasmp #side{bottom:auto}}
+.vin .disc.cv{background-size:cover;background-position:center;background-repeat:no-repeat}
+.vin .cvd{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:var(--card);border:1px solid var(--bd)}
+.vin.hascv span{display:none}
