@@ -1,8 +1,8 @@
-const hay=p=>{const m=mas(p.mid)||{};return [p.name,p.en,skuOf(p),m.th,m.en,m.aTh,m.aEn,((optList(p)||{items:[]}).items.map(x=>x.n).join(' ')),p.type=='pre'?'พรีออเดอร์ preorder pre-order':'พร้อมส่ง ready in stock'].join(' ').toLowerCase()};
+const hay=p=>{const m=mas(p.mid)||{};const ev=evOf(evId(p))||{};return [ev.name,ev.en,ev.code,p.name,p.en,skuOf(p),m.th,m.en,m.aTh,m.aEn,((optList(p)||{items:[]}).items.map(x=>x.n).join(' ')),p.type=='pre'?'พรีออเดอร์ preorder pre-order':'พร้อมส่ง ready in stock'].join(' ').toLowerCase()};
 const pair=m=>m?`<div class="pair"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:'';
 function card(p){const out=p.stock<=0;return `<div class="card"><img class="p" src="${img(p)}" alt="${esc(pN(p))}" loading="lazy">
  <div style="margin:8px 0 2px"><span class="bd ${p.type=='pre'?'pre':''}">${p.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</span> ${out?'<span class="bd out">หมด</span>':''}</div>
- <div><b>${esc(pN(p))}</b></div>${pair(mas(p.mid))}${p.opt=='mascot'?'<div class="hint2">🐾 เลือกหลานๆ ได้</div>':p.opt=='artist'||p.opt=='artist2'?'<div class="hint2">🎤 เลือกศิลปิน ได้</div>':p.opt=='text'?'<div class="hint2">✍️ ระบุตัวเลือก ได้</div>':''}<div class="mu">รหัส ${esc(skuOf(p))}</div><div class="pr">${fmt(p.price)}</div>
+ <div><b>${esc(pN(p))}</b></div>${pair(mas(p.mid))}${p.opt=='mascot'?'<div class="hint2">🐾 เลือกหลานๆ ได้</div>':p.opt=='artist'||p.opt=='artist2'?'<div class="hint2">🎤 เลือกศิลปิน ได้</div>':p.opt=='text'?'<div class="hint2">✍️ ระบุตัวเลือก ได้</div>':''}${EV.length>1?`<div class="evl"><a href="#ev-${esc(evId(p))}">🗂 ${esc(pEvN(p))}</a></div>`:''}<div class="mu">รหัส ${esc(skuOf(p))}</div><div class="pr">${fmt(p.price)}</div>
  <div class="mu">${p.type=='pre'?'โควตาคงเหลือ':'คงเหลือ'} ${p.stock} ชิ้น${p.type=='pre'&&p.eta?' · ได้รับของ '+esc(p.eta):''}</div>
  <button class="btn w" ${out?'disabled':''} onclick="add(${p.id})">${out?'สินค้าหมด':p.type=='pre'?'พรีออเดอร์':'ใส่ตะกร้า'}</button></div>`}
 const grid=L=>`<div class="grid">${L.map(card).join('')||'<p class="mu">ไม่พบสินค้า</p>'}</div>`;
@@ -12,9 +12,15 @@ function strip(c){if(!M.length)return '';const mc=c=='mascot';
 function sc(b,d){const e=b.parentNode.querySelector('.sc');e.scrollBy({left:d*e.clientWidth*.8,behavior:'smooth'})}
 function selW(id,c){if((location.hash||'#shop')=='#'+c){who=who==id?'':id;render()}else{pw=id;go(c)}}
 function sect(t,L,f){return L.length?`<div class="sh"><h2 class="ph">${t}</h2><a class="vm" href="#all" onclick="flt='${f}'">ดูทั้งหมด ›</a></div>${grid(L.slice(0,8))}`:''}
-function home(){return strip('mascot')+strip('artist')+sect('พรีออเดอร์',VP().filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',VP().filter(p=>p.type=='ready'),'ready')}
-function shop(cat){const B=VP().filter(p=>!who||inPair(p,who)),cT=k=>B.filter(p=>k=='all'||p.type==k).length,L=B.filter(p=>flt=='all'||p.type==flt),m=who&&mas(who);
- return `<h2 class="ph">${cat=='mascot'?'หลานๆ':cat=='artist'?'ศิลปิน':'สินค้าทั้งหมด'}</h2>${cat?strip(cat):''}${m?`<div class="pair big"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:''}<div class="tabs">${[['all','ทั้งหมด'],['ready','พร้อมส่ง'],['pre','พรีออเดอร์']].map(([k,t])=>`<button class="btn ${flt==k?'':'g'}" onclick="flt='${k}';render()">${t} (${cT(k)})</button>`).join('')}</div>${grid(L)}`}
+function home(){const V=EV.filter(e=>!e.hide);return (V.length>1?`<div class="sh"><h2 class="ph">อีเวนต์ / Collections</h2><a class="vm" href="#events">ดูทั้งหมด ›</a></div><div class="evg sm">${V.slice(0,4).map(evCard).join('')}</div>`:'')+strip('mascot')+strip('artist')+sect('พรีออเดอร์',VP().filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',VP().filter(p=>p.type=='ready'),'ready')}
+let evf='';
+function evChips(){const V=EV.filter(e=>!e.hide);if(V.length<2)return '';return `<div class="tabs evc"><button class="btn ${evf?'g':''}" onclick="evf='';render()">ทุกอีเวนต์</button>${V.map(e=>`<button class="btn ${evf==e.id?'':'g'}" onclick="evf='${esc(e.id)}';render()">${esc(evN(e))}</button>`).join('')}</div>`}
+function evCard(e){const n=VP().filter(p=>evId(p)==e.id).length;return `<a class="evcard" href="#ev-${esc(e.id)}">${e.img?`<img src="${esc(e.img)}" alt="${esc(evN(e))}" loading="lazy">`:`<div class="evph"><b>${esc(evN(e))}</b></div>`}<div class="evm"><b>${esc(evN(e))}</b><span>${n} ${lang=='en'?'items':'สินค้า'}</span></div></a>`}
+function events(){const V=EV.filter(e=>!e.hide);return `<div class="crumb"><a href="#shop">HOME</a> | <b>COLLECTIONS</b></div><h2 class="ph">อีเวนต์ / Collections</h2>${V.length?`<div class="evg">${V.map(evCard).join('')}</div>`:'<p class="mu">ยังไม่มีอีเวนต์</p>'}`}
+function evPage(id){const e=evOf(id);if(!e||e.hide)return events();const B=VP().filter(p=>evId(p)==id),cT=k=>B.filter(p=>k=='all'||p.type==k).length,L=B.filter(p=>flt=='all'||p.type==flt);
+ return `<div class="crumb"><a href="#shop">HOME</a> | <a href="#events">COLLECTIONS</a> | <b>${esc(evN(e))}</b></div>${e.img?`<img class="evhero" src="${esc(e.img)}" alt="">`:''}<h2 class="ph">${esc(evN(e))}</h2><div class="tabs">${[['all','ทั้งหมด'],['ready','พร้อมส่ง'],['pre','พรีออเดอร์']].map(([k,t])=>`<button class="btn ${flt==k?'':'g'}" onclick="flt='${k}';render()">${t} (${cT(k)})</button>`).join('')}</div>${grid(L)}`}
+function shop(cat){const B=VP().filter(p=>(!who||inPair(p,who))&&(!evf||evId(p)==evf)),cT=k=>B.filter(p=>k=='all'||p.type==k).length,L=B.filter(p=>flt=='all'||p.type==flt),m=who&&mas(who);
+ return `<h2 class="ph">${cat=='mascot'?'หลานๆ':cat=='artist'?'ศิลปิน':'สินค้าทั้งหมด'}</h2>${cat?strip(cat):''}${evChips()}${m?`<div class="pair big"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:''}<div class="tabs">${[['all','ทั้งหมด'],['ready','พร้อมส่ง'],['pre','พรีออเดอร์']].map(([k,t])=>`<button class="btn ${flt==k?'':'g'}" onclick="flt='${k}';render()">${t} (${cT(k)})</button>`).join('')}</div>${grid(L)}`}
 function results(){const t=qs.trim().toLowerCase().split(/\s+/).filter(Boolean),L=t.length?VP().filter(p=>{const h=hay(p);return t.every(x=>h.includes(x))}):[];
  return `<h2 class="ph">ผลการค้นหา${qs.trim()?` “${esc(qs.trim())}”`:''} <span class="mu">(${L.length} รายการ)</span></h2>${t.length?grid(L):'<p class="mu">พิมพ์ชื่อสินค้า ชื่อหลานๆ หรือชื่อศิลปิน (ไทยหรืออังกฤษ)</p>'}`}
 const inCart=id=>C.filter(x=>x.id==id).reduce((a,l)=>a+l.qty,0);
@@ -52,8 +58,8 @@ function pay(){if(!me||!me.verified)return checkout();if(!C.length||!D.name)retu
 async function place(){if(!me?.verified)return toast('กรุณายืนยันอีเมลก่อนสั่งซื้อ');
  const need={};C.forEach(l=>{need[l.id]=(need[l.id]||0)+l.qty});for(const k in need){if(need[k]>prod(k).stock)return toast('สินค้าบางรายการไม่พอ กรุณาตรวจตะกร้า')}
  if(!D.slip&&!confirm(TT('ยังไม่ได้แนบสลิป ยืนยันสั่งซื้อเลยไหม?')))return;
- const id='GM'+Date.now().toString(36).toUpperCase(),items=C.map(l=>{const p=prod(l.id);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',cost:p.cost||0,price:p.price,qty:l.qty,opt:l.opt||'',type:p.type,got:false}});
- const o={id,user:me.user,date:new Date().toISOString(),items,name:D.name,phone:D.phone,addr:D.addr,method:D.method,slip:D.slip||'',total:sum(),status:'รอตรวจสลิป'};
+ const ev0=evOf(evId(prod(C[0].id)))||EV[0]||{},id=(ev0.code||S.evCode||'HF')+(Date.now().toString(36)+Math.random().toString(36).slice(2,4)).toUpperCase().slice(-6),items=C.map(l=>{const p=prod(l.id);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',cost:p.cost||0,price:p.price,qty:l.qty,opt:l.opt||'',type:p.type,got:false}});
+ const o={id,ev:ev0.id||'',user:me.user,date:new Date().toISOString(),items,name:D.name,phone:D.phone,addr:D.addr,method:D.method,slip:D.slip||'',total:sum(),status:'รอตรวจสลิป'};
  try{const b=db.batch();b.set(db.collection('orders').doc(id),o);for(const k in need)b.update(db.collection('products').doc(String(k)),{stock:firebase.firestore.FieldValue.increment(-need[k])});await b.commit()}catch(e){console.error(e);return toast('สั่งซื้อไม่สำเร็จ ลองใหม่อีกครั้ง')}
  C=[];sv('c',C);D.slip='';sv('d',D);lastId=id;go('done')}
 function done(){const o=O.find(x=>x.id==lastId);if(!o)return shop();
@@ -81,7 +87,7 @@ function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.l
  <div class="mu" style="margin:10px 0 4px">สินค้า ${n} รายการ · ของมาแล้ว ${g}/${n}</div><div class="bar"><i style="width:${g/n*100}%"></i></div>
  ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(lang=='en'&&x.en?x.en:x.name)}</b>${x.opt?`<div class="mu">${esc(x.opt)}</div>`:''}${x.st?`<div class="mu">• ${esc(x.st)}</div>`:''}<div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}
 
-const VP=()=>P.filter(p=>!p.hide),inPair=(p,id)=>p.mid==id||((optList(p)||{items:[]}).items.some(x=>x.mid==id));
+const VP=()=>P.filter(p=>!p.hide&&!(evOf(evId(p))||{}).hide),inPair=(p,id)=>p.mid==id||((optList(p)||{items:[]}).items.some(x=>x.mid==id));
 
 const phDigits=s=>{let d=String(s||'').replace(/[^\d+]/g,'');if(d.startsWith('+66'))d='0'+d.slice(3);else if(/^66\d{9}$/.test(d.replace(/\D/g,'')))d='0'+d.replace(/\D/g,'').slice(2);return d.replace(/\D/g,'')};
 const phCheck=s=>{const d=phDigits(s);if(!d)return{ok:false,m:'กรุณากรอกเบอร์โทร'};if(d[0]!='0')return{ok:false,m:'เบอร์ต้องขึ้นต้นด้วย 0 (หรือ +66)'};
@@ -94,4 +100,4 @@ function phHint(){const el=$('#t'),h=$('#tph');if(!el||!h)return;const raw=el.va
 
 const WLC=['อุนย่าอุนยายมาแล้ววว หลานรออยู่เยยย','มาหาหลาน หรือมาหาเมน? เข้ามาเลยค่า','ตกหลานก็มี ตกพ่อๆ แม่ๆ ก็มา','บ้านนี้เห่อทั้งหลาน รักทั้งเมน','เมนใคร หลานใคร เลือกได้เลยน้า','มาดูเฉยๆ ก็ได้ แต่ระวังโดนตกเพิ่มนะ','รับพรีสินค้าศิลปินและมาสคอตจาก GMMTV SHOP','ของเมนก็มี ของหลานก็มา ส่งถึงหน้าบ้าน'];
 function welcome(){const n=me?(me.name||'').includes('@')?me.name.split('@')[0]:me.name:'';let e=document.getElementById('wlc');if(!e){e=document.createElement('div');e.id='wlc';e.className='wlc';document.body.appendChild(e)}
- e.innerHTML=`<b>${esc(TT('ยินดีต้อนรับ'))} ${esc(n)}</b><span>${esc(TT(WLC[Math.floor(Math.random()*WLC.length)]))}</span>`;e.classList.remove('s');void e.offsetWidth;e.classList.add('s');clearTimeout(window._wt);window._wt=setTimeout(()=>e.classList.remove('s'),4500)}
+ e.innerHTML=`<b>${esc(TT('ยินดีต้อนรับ'))} ${esc(n)}</b><span>${esc(TT(WLC[Math.floor(Math.random()*WLC.length)]))}</span>`;e.classList.remove('s');void e.offsetWidth;e.classList.add('s');clearTimeout(window._wt);window._wt=setTimeout(()=>e.classList.remove('s'),9000)}

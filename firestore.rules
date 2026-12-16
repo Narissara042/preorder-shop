@@ -13,6 +13,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner();
     }
+    match /events/{e} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     match /mascots/{m} {
       allow read: if true;
       allow write: if isOwner();

@@ -4,6 +4,7 @@ window.LOCAL=true;window.firebaseConfig={};
 const rd=c=>J(K+c,{}),wr=(c,o)=>localStorage.setItem(K+c,JSON.stringify(o)),subs=[],notify=()=>subs.forEach(f=>f());
 const SEEDP=typeof ITEMS!='undefined'?ITEMS:(typeof MOCK!='undefined'?MOCK:[]);if(localStorage.getItem(K+'products')===null)wr('products',Object.fromEntries(SEEDP.map(p=>[p.id,p])));
 if(typeof OPTLISTS!='undefined'&&localStorage.getItem(K+'optlists')===null)wr('optlists',Object.fromEntries(OPTLISTS.map(l=>[l.id,l])));
+if(localStorage.getItem(K+'events')===null)wr('events',{ev1:{id:'ev1',code:'HF',name:'FANIVAL Happy Family 2026',en:'FANIVAL Happy Family 2026',img:'',hide:false,ord:1}});
 if(typeof MASCOTS!='undefined'&&localStorage.getItem(K+'mascots')===null)wr('mascots',Object.fromEntries(MASCOTS.map(m=>[m.id,m])));
 {const p=rd('products');let ch=0;for(const k in p)if(p[k].cost===undefined&&typeof MOCK!='undefined'){const m=MOCK.find(x=>x.id==p[k].id);if(m){p[k].cost=m.cost;ch=1}}if(ch)wr('products',p)}
 const apply=(old,d)=>{const o={...old};for(const k in d)o[k]=d[k]&&d[k].__inc!==undefined?(old[k]||0)+d[k].__inc:d[k];return o};
