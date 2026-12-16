@@ -316,19 +316,19 @@ function mChk(i,v){const e=document.getElementById('mc'+i);if(e)e.textContent=v?
 // ===== Events / Collections =====
 function aEv(){return `<div class="ahd"><div><h3>อีเวนต์ / Collection</h3><div class="mu" style="font-size:12px">${EV.length} อีเวนต์ · รหัสออเดอร์ขึ้นต้นตามรหัสอีเวนต์ เช่น HF001</div></div><div class="row sp"><button class="btn" onclick="openEv()">+ เพิ่มอีเวนต์</button>${EV.length?'':'<button class="btn g" onclick="evSeed()">สร้างอีเวนต์เริ่มต้น</button>'}</div></div>
  <div class="card ov"><table><thead><tr><th></th><th>ชื่ออีเวนต์</th><th>รหัส</th><th>สินค้า</th><th>ออเดอร์</th><th>หน้าร้าน</th><th></th></tr></thead><tbody>${EV.map(e=>`<tr><td>${e.img?`<img src="${esc(e.img)}" width="88" height="50" style="object-fit:cover;border-radius:8px">`:'<span class="mu">—</span>'}</td><td><b>${esc(e.name)}</b><div class="mu" style="font-size:12px">${esc(e.en||'')}</div></td><td><b>${esc(e.code)}</b></td><td>${evCnt(e.id)}</td><td>${O.filter(o=>oEv(o)==e.id).length}</td><td><label class="ck" style="display:inline-flex"><input type="checkbox" style="width:auto" ${e.hide?'':'checked'} onchange="evShow('${esc(e.id)}',this.checked)"> แสดง</label></td><td style="white-space:nowrap"><button class="btn g" onclick="openEv('${esc(e.id)}')">แก้ไข</button> <button class="btn g" onclick="delEv('${esc(e.id)}')">ลบ</button></td></tr>`).join('')||'<tr><td colspan="7" class="mu">ยังไม่มีอีเวนต์</td></tr>'}</tbody></table></div>`}
-function openEv(id){const e=id?evOf(id):{name:'',en:'',code:'',img:'',hide:false},m=$('#md');window._eimg='';m.hidden=false;
+function openEv(id){const e=id?evOf(id):{name:'',en:'',code:'',img:'',hide:false},m=$('#md');window._eimg='';window._epst='';m.hidden=false;
  m.innerHTML=`<div class="mb"><div class="card" style="max-width:480px;width:100%;max-height:92vh;overflow:auto"><h3 style="margin-top:0">${id?'แก้ไขอีเวนต์':'เพิ่มอีเวนต์ / Collection'}</h3><input type="hidden" id="evid" value="${esc(id||'')}">
  <label>ชื่ออีเวนต์ (ไทย) *</label><input id="evn" value="${esc(e.name)}" placeholder="เช่น FANIVAL Happy Family 2026"><label>ชื่ออีเวนต์ (อังกฤษ)</label><input id="eve" value="${esc(e.en||'')}">
  <label>รหัสนำหน้าเลขออเดอร์ * (ตัวอักษร/ตัวเลข 1–6 ตัว)</label><input id="evc" maxlength="6" value="${esc(e.code)}" placeholder="HF" style="text-transform:uppercase"><div class="mu" style="font-size:12px">ตัวอย่างเลขออเดอร์: <b id="evx">${esc(e.code||'HF')}001</b></div>
  <label>รูปปก (แนะนำภาพแนวนอน 16:9)</label>${e.img?`<img src="${esc(e.img)}" style="max-width:100%;border-radius:8px;margin-bottom:6px">`:''}<input type="file" accept="image/*" onchange="fit(this.files[0],900,d=>{window._eimg=d;toast('เลือกรูปแล้ว กดบันทึก')})">
- <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="evs" style="width:auto" ${e.hide?'':'checked'}> แสดงที่หน้าร้าน</label>
+ <label>โปสเตอร์เต็ม (แสดงในหน้าอีเวนต์ ไม่บังคับ)</label><input type="file" accept="image/*" onchange="fit(this.files[0],900,d=>{window._epst=d;toast('เลือกรูปแล้ว กดบันทึก')})"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="evs" style="width:auto" ${e.hide?'':'checked'}> แสดงที่หน้าร้าน</label>
  <div class="row" style="margin-top:14px"><button class="btn" onclick="saveEv()">บันทึก</button><button class="btn g" onclick="$('#md').hidden=true">ยกเลิก</button></div></div></div>`;tr(m);
  $('#evc').oninput=function(){$('#evx').textContent=(this.value.toUpperCase()||'HF')+'001'}}
 function saveEv(){const id=$('#evid').value,name=$('#evn').value.trim(),code=$('#evc').value.trim().toUpperCase();
  if(!name)return toast('ใส่ชื่ออีเวนต์');if(!/^[A-Z0-9]{1,6}$/.test(code))return toast('รหัสต้องเป็นตัวอักษรอังกฤษ/ตัวเลข 1–6 ตัว');
  if(EV.some(x=>x.id!=id&&x.code==code))return toast('รหัสนี้ถูกใช้แล้ว');const old=id?evOf(id):null;
- we({...(old||{}),id:old?old.id:'ev'+Date.now(),name,en:$('#eve').value.trim(),code,img:window._eimg||old?.img||'',hide:!$('#evs').checked,ord:old?.ord||EV.length+1});
- window._eimg='';$('#md').hidden=true}
+ we({...(old||{}),id:old?old.id:'ev'+Date.now(),name,en:$('#eve').value.trim(),code,img:window._eimg||old?.img||'',poster:window._epst||old?.poster||'',hide:!$('#evs').checked,ord:old?.ord||EV.length+1});
+ window._eimg='';window._epst='';$('#md').hidden=true}
 function evShow(id,v){const e=evOf(id);we({...e,hide:!v})}
 function evSeed(){we({id:'ev1',code:S.evCode||'HF',name:'FANIVAL Happy Family 2026',en:'FANIVAL Happy Family 2026',img:'',hide:false,ord:1})}
 function delEv(id){const e=evOf(id),n=evCnt(id);if(!confirm((n?'อีเวนต์นี้มีสินค้า '+n+' ชิ้น ลบแล้วสินค้าเหล่านั้นจะย้ายไปอยู่อีเวนต์แรกของรายการ ยืนยันลบ "':'ลบอีเวนต์ "')+e.name+'" ?'))return;

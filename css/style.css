@@ -239,3 +239,5 @@ body.hasmp #side{bottom:64px}
 .evl{font-size:11px;margin:2px 0}.evl a{color:var(--mu);text-decoration:none}.evl a:hover{color:var(--ac)}
 .evc{margin-bottom:10px}
 @media(max-width:560px){.evg{grid-template-columns:1fr}}
+
+.evhero.pst{max-height:560px;width:auto;max-width:100%;display:block;margin:0 auto 12px;object-fit:contain}
