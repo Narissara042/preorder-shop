@@ -33,7 +33,7 @@ function init(play){const t=cur();if(!t)return;if(t.p.a){startAu(t,play);return}
 function onErr(){const t=cur();if(t&&t.p.l&&t.p.v&&!t.fb){t.fb=1;try{ytp.loadVideoById(t.p.v)}catch(e){}return}if(trk().length>1)step(1)}
 function title(){try{const t=cur(),d=ytp.getVideoData()||{};now(t,d.title,String(d.author||'').replace(/ - Topic$/,''));if(d.video_id&&!(t&&t.c))cover(`https://i.ytimg.com/vi/${d.video_id}/hqdefault.jpg`)}catch(e){}}
 function onSt(e){const s=e.data;if(s==1){playing=true;title()}else if(s==2||s==5){playing=false}else if(s==0){playing=false;const pl=ytp.getPlaylist&&ytp.getPlaylist(),pi=ytp.getPlaylistIndex?ytp.getPlaylistIndex():0;if(pl&&pl.length&&pi<pl.length-1)return;step(1)}ui()}
-function go(t){if(t.p.a){startAu(t,true);return}stopAu();if(!ytp){init(true);return}if(!ready)return;t.p.l&&!t.fb?ytp.loadPlaylist({listType:'playlist',list:t.p.l}):ytp.loadVideoById(t.p.v)}
+function go(t){if(t.p.a){startAu(t,true);return}stopAu();if(!ytp){init(true);return}if(!ready)return;t.p.l&&!t.fb?(ytp.loadPlaylist({listType:'playlist',list:t.p.l}),ytp.setLoop&&ytp.setLoop(true)):ytp.loadVideoById(t.p.v)}
 function step(d){const L=trk();if(!L.length)return;const c=L[idx];
  if(d>0&&ytp&&ready&&c&&c.p.l&&!c.fb&&!(au&&!au.paused)){const pl=ytp.getPlaylist&&ytp.getPlaylist(),pi=ytp.getPlaylistIndex?ytp.getPlaylistIndex():0;if(pl&&pl.length&&pi<pl.length-1){ytp.nextVideo();return}}
  const started=(ytp&&ready)||au;idx=(idx+d+L.length)%L.length;playing=false;meta();if(started)go(L[idx]);ui()}

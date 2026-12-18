@@ -7,7 +7,7 @@ const seed=[
 {id:2,name:'อัลบั้มพรีออเดอร์ (ตัวอย่าง)',price:890,stock:50,type:'pre',img:'',eta:'ม.ค. 2027'},
 {id:3,name:'พวงกุญแจอะคริลิค (ตัวอย่าง)',price:150,stock:0,type:'ready',img:'',eta:''},
 {id:4,name:'ผ้าขนหนูคอนเสิร์ต (ตัวอย่าง)',price:450,stock:100,type:'pre',img:'',eta:'ก.พ. 2027'}];
-let P=[],M=[],OL=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',tag:'(Juniii working on it นะคั้บบบ)',chart:{pal:'pastel',n:6},banner:'',music:{on:true,tracks:[{t:'',u:'https://www.youtube.com/watch?v=lTRZX6owdf8'}]}},U=[],me=null,D=LS('d',{method:'promptpay'});
+let P=[],M=[],OL=[],O=[],C=LS('c',[]),S={bank:'ธนาคาร/เลขบัญชี/ชื่อบัญชี (แก้ไขในหน้าหลังบ้าน)',qr:'',title:'dot(h)ingforyou ❣️',tag:'(Juniii working on it นะคั้บบบ)',chart:{pal:'pastel',n:6},banner:'',music:{on:true,tracks:[{t:'',u:'https://www.youtube.com/playlist?list=PLVzEsuDYDGkw'}]}},U=[],me=null,D=LS('d',{method:'promptpay'});
 let flt='all',tab='dash',editId=null,lastId=null,amode='in',nextR='shop',qs='',who='',pw='';
 const PAL=['#ffd6e7','#fff3bf','#ffc9de','#ffe8a3','#ffdce9','#fff0b3'];
 const avt=(t,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${PAL[i%PAL.length]}"/><text x="60" y="78" font-size="46" font-weight="700" text-anchor="middle" fill="#7a2b4d" font-family="sans-serif">${esc(t)}</text></svg>`);

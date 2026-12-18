@@ -12,7 +12,7 @@ db.collection('optlists').onSnapshot(s=>{OL=s.docs.map(d=>{const l=d.data();retu
 db.collection('events').onSnapshot(s=>{EV=s.docs.map(d=>{const e=d.data();return e.id=='ev1'&&!e.img?{...e,img:'img/events/fanival-card.jpg',poster:e.poster||'img/events/fanival-poster.jpg'}:e}).sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.id).localeCompare(String(b.id)));refresh()},console.error);
 db.collection('mascots').onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);refresh()},console.error);
 const sd=(n,f)=>db.collection('settings').doc(n).onSnapshot(s=>{if(s.exists)f(s.data());refresh()},console.error);
-sd('shop',d=>{S.title=d.title||S.title;if(d.tag!==undefined)S.tag=d.tag;if(d.chart)S.chart=d.chart;S.bank=d.bank||S.bank;S.theme=d.theme||{};S.evCode=d.evCode||'HF';S.music=d.music||S.music;if(S.music&&S.music.tracks)S.music.tracks=S.music.tracks.map(x=>/mNA2Gy_0alk/.test(x.u||'')?{...x,u:'https://www.youtube.com/watch?v=lTRZX6owdf8'}:x)});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
+sd('shop',d=>{S.title=d.title||S.title;if(d.tag!==undefined)S.tag=d.tag;if(d.chart)S.chart=d.chart;S.bank=d.bank||S.bank;S.theme=d.theme||{};S.evCode=d.evCode||'HF';S.music=d.music||S.music;if(S.music&&S.music.tracks)S.music.tracks=S.music.tracks.map(x=>/mNA2Gy_0alk|lTRZX6owdf8/.test(x.u||'')?{...x,u:'https://www.youtube.com/playlist?list=PLVzEsuDYDGkw'}:x)});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
 auth.onAuthStateChanged(async u=>{
  unsubO&&unsubO();unsubU&&unsubU();O=[];U=[];if(typeof resetNotif=='function')resetNotif();
  if(!u){me=null;amode='in';return refresh()}
