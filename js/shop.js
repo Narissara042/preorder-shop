@@ -2,7 +2,7 @@ const hay=p=>{const m=mas(p.mid)||{};const ev=evOf(evId(p))||{};return [ev.name,
 const pair=m=>m?`<div class="pair"><span>🐾 ${esc(mN(m))}</span><span>🎤 ${esc(aN(m))}</span></div>`:'';
 function card(p){const out=p.stock<=0;return `<div class="card"><img class="p" src="${img(p)}" alt="${esc(pN(p))}" loading="lazy">
  <div style="margin:8px 0 2px"><span class="bd ${p.type=='pre'?'pre':''}">${p.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</span> ${out?'<span class="bd out">หมด</span>':''}</div>
- <div><b>${esc(pN(p))}</b></div>${pair(mas(p.mid))}${p.opt=='mascot'?'<div class="hint2">🐾 เลือกหลานๆ ได้</div>':p.opt=='artist'||p.opt=='artist2'?'<div class="hint2">🎤 เลือกศิลปิน ได้</div>':p.opt=='text'?'<div class="hint2">✍️ ระบุตัวเลือก ได้</div>':''}${EV.length>1?`<div class="evl"><a href="#ev-${esc(evId(p))}">🗂 ${esc(pEvN(p))}</a></div>`:''}<div class="mu">รหัส ${esc(skuOf(p))}</div><div class="pr">${fmt(p.price)}</div>
+ <div><b>${esc(pN(p))}</b></div>${pair(mas(p.mid))}${p.opt=='mascot'?'<div class="hint2">🐾 เลือกหลานๆ ได้</div>':p.opt=='artist'||p.opt=='artist2'?'<div class="hint2">🎤 เลือกศิลปิน ได้</div>':p.opt=='text'?'<div class="hint2">✍️ ระบุตัวเลือก ได้</div>':''}${EV.length>1?`<div class="evl"><a href="#ev-${esc(evId(p))}">🗂 ${esc(pEvN(p))}</a></div>`:''}<div class="pr">${fmt(p.price)}</div>
  <div class="mu">${p.type=='pre'?'โควตาคงเหลือ':'คงเหลือ'} ${p.stock} ชิ้น${p.type=='pre'&&p.eta?' · ได้รับของ '+esc(p.eta):''}</div>
  <button class="btn w" ${out?'disabled':''} onclick="add(${p.id})">${out?'สินค้าหมด':p.type=='pre'?'พรีออเดอร์':'ใส่ตะกร้า'}</button></div>`}
 const grid=L=>`<div class="grid">${L.map(card).join('')||'<p class="mu">ไม่พบสินค้า</p>'}</div>`;
@@ -12,7 +12,7 @@ function strip(c){if(!M.length)return '';const mc=c=='mascot';
 function sc(b,d){const e=b.parentNode.querySelector('.sc');e.scrollBy({left:d*e.clientWidth*.8,behavior:'smooth'})}
 function selW(id,c){if((location.hash||'#shop')=='#'+c){who=who==id?'':id;render()}else{pw=id;go(c)}}
 function sect(t,L,f){return L.length?`<div class="sh"><h2 class="ph">${t}</h2><a class="vm" href="#all" onclick="flt='${f}'">ดูทั้งหมด ›</a></div>${grid(L.slice(0,8))}`:''}
-function home(){const V=EV.filter(e=>!e.hide);return (V.length>1?`<div class="sh"><h2 class="ph">อีเวนต์ / Collections</h2><a class="vm" href="#events">ดูทั้งหมด ›</a></div><div class="evg sm">${V.slice(0,4).map(evCard).join('')}</div>`:'')+strip('mascot')+strip('artist')+sect('พรีออเดอร์',VP().filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',VP().filter(p=>p.type=='ready'),'ready')}
+function home(){const V=EV.filter(e=>!e.hide);return (V.length>1?`<div class="sh"><h2 class="ph">อีเวนต์ / Collections</h2><a class="vm" href="#events">ดูทั้งหมด ›</a></div><div class="evg sm">${V.slice(0,4).map(evCard).join('')}</div>`:'')+strip('mascot')+sect('พรีออเดอร์',VP().filter(p=>p.type=='pre'),'pre')+sect('พร้อมส่ง',VP().filter(p=>p.type=='ready'),'ready')}
 let evf='';
 function evChips(){const V=EV.filter(e=>!e.hide);if(V.length<2)return '';return `<div class="tabs evc"><button class="btn ${evf?'g':''}" onclick="evf='';render()">ทุกอีเวนต์</button>${V.map(e=>`<button class="btn ${evf==e.id?'':'g'}" onclick="evf='${esc(e.id)}';render()">${esc(evN(e))}</button>`).join('')}</div>`}
 function evCard(e){const n=VP().filter(p=>evId(p)==e.id).length;return `<a class="evcard" href="#ev-${esc(e.id)}">${e.img?`<img src="${esc(e.img)}" alt="${esc(evN(e))}" loading="lazy">`:`<div class="evph"><b>${esc(evN(e))}</b></div>`}<div class="evm"><b>${esc(evN(e))}</b><span>${n} ${lang=='en'?'items':'สินค้า'}</span></div></a>`}
@@ -25,11 +25,11 @@ function results(){const t=qs.trim().toLowerCase().split(/\s+/).filter(Boolean),
  return `<h2 class="ph">ผลการค้นหา${qs.trim()?` “${esc(qs.trim())}”`:''} <span class="mu">(${L.length} รายการ)</span></h2>${t.length?grid(L):'<p class="mu">พิมพ์ชื่อสินค้า ชื่อหลานๆ หรือชื่อศิลปิน (ไทยหรืออังกฤษ)</p>'}`}
 const inCart=id=>C.filter(x=>x.id==id).reduce((a,l)=>a+l.qty,0);
 const pOpts=p=>{const l=optList(p);return p.opt=='text'?{k:'text'}:(l&&l.items.length&&['artist','mascot','artist2'].includes(p.opt)?{k:'list',l}:null)};
-function add(id){const p=prod(id),max=p.stock-inCart(id);if(max<=0)return toast('ในตะกร้าครบตามสต็อกแล้ว');qm={id,q:1,max,opt:''};mdl()}
+function add(id){const p=prod(id),max=p.stock-inCart(id);if(max<=0)return toast('ในตะกร้าครบตามสต็อกแล้ว');qm={id,q:1,max,opt:''};const o=pOpts(p);if(who&&o&&o.k=='list'){const f=o.l.items.filter(x=>x.mid==who);if(f.length){qm.opt=f[0].n;qm.fl=f}}mdl()}
 let qm;
 function mdl(){const p=prod(qm.id),m=$('#md'),o=pOpts(p);m.hidden=false;
  m.innerHTML=`<div class="mb"><div class="card" style="max-width:360px;margin:auto;width:100%"><b>${esc(pN(p))}</b><div class="mu">${fmt(p.price)} · เลือกได้สูงสุด ${qm.max} ชิ้น</div>
- ${o?`<label>${p.opt=='mascot'?'เลือกหลานๆ':o.k=='text'?'ระบุตัวเลือก (เช่น ชื่อเมม)':'เลือกศิลปิน'}</label>${o.k=='text'?`<input placeholder="ระบุ" value="${esc(qm.opt)}" oninput="qm.opt=this.value">`:`<select onchange="qm.opt=this.value"><option value="">— เลือก —</option>${o.l.items.map(x=>`<option ${x.n==qm.opt?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`}`:''}
+ ${o?`<label>${p.opt=='mascot'?'เลือกหลานๆ':o.k=='text'?'ระบุตัวเลือก (เช่น ชื่อเมม)':'เลือกศิลปิน'}</label>${o.k=='text'?`<input placeholder="ระบุ" value="${esc(qm.opt)}" oninput="qm.opt=this.value">`:`<select onchange="qm.opt=this.value">${qm.fl?'':'<option value="">— เลือก —</option>'}${(qm.fl||o.l.items).map(x=>`<option ${x.n==qm.opt?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`}`:''}
  <div class="stp lg" style="margin:14px auto"><button onclick="qc(-1)" aria-label="ลดจำนวน">−</button><span>${qm.q}</span><button onclick="qc(1)" aria-label="เพิ่มจำนวน">+</button></div><div class="tot" style="padding:0;text-align:center">${fmt(p.price*qm.q)}</div><button class="btn w" onclick="qok()">ใส่ตะกร้า ${qm.q} ชิ้น</button><button class="btn g w" onclick="$('#md').hidden=true">ปิด</button></div></div>`}
 function qc(d){qm.q=Math.min(qm.max,Math.max(1,qm.q+d));mdl()}
 function qok(){const p=prod(qm.id),o=pOpts(p),opt=(qm.opt||'').trim();if(o&&!opt)return toast(o.k=='text'?'กรุณาระบุตัวเลือก':'กรุณาเลือกตัวเลือก');

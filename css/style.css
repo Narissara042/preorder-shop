@@ -241,3 +241,5 @@ body.hasmp #side{bottom:64px}
 @media(max-width:560px){.evg{grid-template-columns:1fr}}
 
 .evhero.pst{max-height:560px;width:auto;max-width:100%;display:block;margin:0 auto 12px;object-fit:contain}
+
+body.hasmp .mb{padding-bottom:84px}.mb>*{max-height:100%;overflow:auto;box-sizing:border-box}
