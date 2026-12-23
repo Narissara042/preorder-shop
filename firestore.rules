@@ -39,7 +39,7 @@ service cloud.firestore {
         && request.resource.data.status == 'รอตรวจสลิป');
       allow delete: if isOwner();
       allow update: if isStaff() || (signedIn() && resource.data.user == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['slip']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['slip','tl']));
     }
     match /users/{u} {
       allow read: if signedIn() && (request.auth.uid == u || isOwner());

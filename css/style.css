@@ -285,3 +285,19 @@ details.hint{margin:0 0 14px}details.hint summary{cursor:pointer;color:var(--mu)
 @media(max-width:480px){.dgrid{grid-template-columns:1fr}}
 @media(min-width:760px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid>.card:nth-child(3){grid-column:1/-1}.dgrid>.card:nth-child(3) .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:1100px) and (min-width:760px){.dgrid>.card:nth-child(3) .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v31 order timeline */
+.tlw{margin:12px 0 4px}.tlw summary{cursor:pointer;font-size:13px;color:var(--mu);margin-bottom:10px}
+.tl{display:flex;flex-direction:column;padding:2px 0}
+.tli{display:grid;grid-template-columns:84px 22px minmax(0,1fr);column-gap:10px;min-height:58px}
+.tli .tt{text-align:right;font-size:12px;color:var(--mu);display:flex;flex-direction:column;line-height:1.35;padding-top:1px}.tli .tt b{color:var(--tx);font-weight:600}
+.tli .tg{position:relative;display:flex;justify-content:center}
+.tli .tg::before{content:"";position:absolute;top:14px;bottom:-2px;width:2px;background:var(--bd);left:50%;margin-left:-1px}
+.tli:last-child .tg::before{display:none}
+.tli .tg i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--ac);margin-top:4px;box-shadow:0 0 0 4px var(--soft)}
+.tli .tc{display:flex;flex-direction:column;padding-bottom:14px}.tli .tc b{font-size:14px;font-weight:600}.tli .tc span{font-size:12.5px;color:var(--mu);margin-top:1px}
+.tli.now .tg i{background:var(--card);border:2px solid var(--ac);box-shadow:none;animation:tlp 1.8s ease-out infinite}.tli.now .tc b{color:var(--mu);font-weight:500}.tli.now .tg::before{background:repeating-linear-gradient(var(--bd) 0 4px,transparent 4px 8px)}
+.tli.bad .tg i{background:#e03131;box-shadow:0 0 0 4px #ffe3e3}.tli.warn .tg i{background:#f08c00;box-shadow:0 0 0 4px #fff3cd}
+@keyframes tlp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@media(prefers-reduced-motion:reduce){.tli.now .tg i{animation:none}}
+@media(max-width:480px){.tli{grid-template-columns:64px 18px minmax(0,1fr);column-gap:8px}}

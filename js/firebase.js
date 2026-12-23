@@ -4,7 +4,10 @@ let pendName='',unsubO=null,unsubU=null;
 const wl=l=>{okSave();return db.collection('optlists').doc(l.id).set(l)};
 const we=e=>{okSave();return db.collection('events').doc(e.id).set(e)};
 const wm=m=>{okSave();return db.collection('mascots').doc(String(m.id)).set(m)};
-const wp=p=>{okSave();return db.collection('products').doc(String(p.id)).set(p)},wo=o=>{okSave();return db.collection('orders').doc(o.id).set(o)};
+const wp=p=>{okSave();return db.collection('products').doc(String(p.id)).set(p)},tlBase=o=>(o.tl&&o.tl.length)?[...o.tl]:[{k:'created',d:o.date||new Date().toISOString()}],
+ wo=o=>{okSave();const old=(typeof O!='undefined'?O:[]).find(x=>x.id==o.id),now=new Date().toISOString();let tl=tlBase({...o,tl:o.tl||(old&&old.tl)});
+ if(old){if(old.status!=o.status&&o.status)tl.push({k:'st',s:o.status,d:now});if(!old.slip&&o.slip)tl.push({k:'slip',d:now});else if(old.slip&&!o.slip)tl.push({k:'slipx',d:now})}
+ return db.collection('orders').doc(o.id).set({...o,tl})};
 function saveS(){okSave();const s=db.collection('settings');s.doc('shop').set({title:S.title,tag:S.tag||'',chart:S.chart||{pal:'pastel',n:6},bank:S.bank,theme:S.theme||{},evCode:S.evCode||'HF',music:S.music||{on:false,tracks:[]}});s.doc('qr').set({d:S.qr||''});s.doc('banner').set({d:S.banner||''})}
 function refresh(){if(typeof render!='function'||!document.getElementById('app'))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a))return;render()}
 db.collection('products').onSnapshot(s=>{P=s.docs.map(d=>{const p=d.data();return{...p,type:p.type||'ready'}});refresh()},console.error);
