@@ -260,3 +260,6 @@ body.hasmp .mb{padding-bottom:84px}.mb>*{max-height:100%;overflow:auto;box-sizin
 .drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--bd);border-radius:14px;padding:22px;cursor:pointer;text-align:center;color:var(--tx)}.drop:hover,.drop.ov{border-color:var(--ac);background:var(--soft)}
 @media(min-width:901px){header>b{flex:1 1 0;min-width:0}#q{flex:0 1 480px;margin:0 auto}#nav{flex:1 1 0;min-width:0;justify-content:flex-end}.lang button,#nav .lang button{min-width:44px}}
 @media(min-width:901px){#q{flex:0 1 400px}#nav{flex-wrap:nowrap;gap:8px}#nav>*{flex:0 0 auto}}
+
+.seg button.ci{padding:8px 14px;display:inline-flex;align-items:center}.seg button.ci svg{display:block}
+td.num,th.num{text-align:right}
