@@ -1,6 +1,6 @@
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-let pendName='',unsubO=null,unsubU=null;
+let pendName='',unsubO=null,unsubU=null,unsubC=null;
 const wl=l=>{okSave();return db.collection('optlists').doc(l.id).set(l)};
 const we=e=>{okSave();return db.collection('events').doc(e.id).set(e)};
 const wm=m=>{okSave();return db.collection('mascots').doc(String(m.id)).set(m)};
@@ -17,15 +17,16 @@ db.collection('mascots').onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>a.
 const sd=(n,f)=>db.collection('settings').doc(n).onSnapshot(s=>{if(s.exists)f(s.data());refresh()},console.error);
 sd('shop',d=>{S.title=d.title||S.title;if(d.tag!==undefined)S.tag=d.tag;if(d.chart)S.chart=d.chart;S.bank=d.bank||S.bank;S.theme=d.theme||{};S.evCode=d.evCode||'HF';S.music=d.music||S.music;if(S.music&&S.music.tracks)S.music.tracks=S.music.tracks.map(x=>/mNA2Gy_0alk|lTRZX6owdf8/.test(x.u||'')?{...x,u:'https://www.youtube.com/playlist?list=PLVzEsuDYDGkw'}:x)});sd('qr',d=>{S.qr=d.d||''});sd('banner',d=>{S.banner=d.d||''});
 auth.onAuthStateChanged(async u=>{
- unsubO&&unsubO();unsubU&&unsubU();O=[];U=[];if(typeof resetNotif=='function')resetNotif();
+ unsubO&&unsubO();unsubU&&unsubU();unsubC&&unsubC();O=[];U=[];CU=[];if(typeof resetNotif=='function')resetNotif();
  if(!u){me=null;amode='in';return refresh()}
  const ref=db.collection('users').doc(u.uid);let s=await ref.get().catch(()=>null);
  if(!s||!s.exists){const b={email:u.email,name:pendName||u.displayName||u.email};
   try{await ref.set({...b,role:'owner'})}catch(e){await ref.set({...b,role:'customer'}).catch(()=>{})}
   s=await ref.get().catch(()=>null)}
  const d=s&&s.exists?s.data():{};
- me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified};
+ me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified,phone:d.phone||'',addr:d.addr||'',handle:d.handle||''};
  const c=db.collection('orders');
  unsubO=(isAdm()?c:c.where('user','==',u.uid)).onSnapshot(q=>{O=q.docs.map(x=>x.data()).sort((a,b)=>b.date.localeCompare(a.date));if(typeof notifyNew=='function')notifyNew();refresh()},console.error);
  if(me.role=='owner')unsubU=db.collection('users').onSnapshot(q=>{U=q.docs.map(x=>({id:x.id,...x.data()}));refresh()},console.error);
+ if(me.role=='owner')unsubC=db.collection('customers').onSnapshot(q=>{CU=q.docs.map(x=>({id:x.id,...x.data()}));refresh()},console.error);
  if((location.hash||'#shop')=='#login'){amode='in';const t=nextR=='checkout'?'checkout':isAdm()?'admin':'shop';nextR='shop';go(t)}else refresh()});

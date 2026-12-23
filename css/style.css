@@ -317,3 +317,5 @@ details.hint{margin:0 0 14px}details.hint summary{cursor:pointer;color:var(--mu)
 .dgrid .ov{overflow:visible}.dgrid .ov table{table-layout:auto}.dgrid .ov table th,.dgrid .ov table td{padding:11px 10px}.dgrid .ov table th:first-child,.dgrid .ov table td:first-child{padding-left:4px}.dgrid .ov table th:not(:first-child),.dgrid .ov table td:not(:first-child){text-align:right}
 .dgrid .ov table td,.dgrid .ov table th{overflow-wrap:anywhere}
 .dgrid .ov table{min-width:0}.dgrid .ov{overflow-x:visible}
+/* v34 */
+#md .ov table{min-width:0}#md .ov table th,#md .ov table td{padding:9px 10px}

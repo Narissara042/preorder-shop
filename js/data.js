@@ -14,7 +14,7 @@ const avt=(t,i)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://ww
 const mN=m=>lang=='en'?m.en:m.th,aN=m=>lang=='en'?m.aEn:m.aTh,pN=p=>lang=='en'&&p.en?p.en:p.name;
 const mAv=m=>m.img||avt([...(m.en||'?')][0],m.id),aAv=m=>m.aimg||avt(((m.aEn||'').match(/[A-Z]/g)||['?']).slice(0,2).join(''),m.id+1);
 const mas=id=>M.find(m=>m.id==id);
-const PERM={owner:['dash','ev','prod','entry','ord','pay','masc','opt','users','set'],staff:['entry','prod','ord','pay'],customer:[]};
+const PERM={owner:['dash','ev','prod','entry','ord','pay','cust','masc','opt','users','set'],staff:['entry','prod','ord','pay'],customer:[]};
 const can=t=>!!me&&(PERM[me.role]||[]).includes(t),isAdm=()=>!!me&&(PERM[me.role]||[]).length>0;
 const ph=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ddd"/><text x="100" y="115" font-size="60" text-anchor="middle">🛍️</text></svg>`);
 const img=p=>esc(p.img||ph());
@@ -31,6 +31,6 @@ const okSave=(m='บันทึกเรียบร้อยแล้ว')=>{c
 
 const az=(arr,f)=>[...arr].sort((a,b)=>String(f(a)||'').localeCompare(String(f(b)||''),undefined,{sensitivity:'base',numeric:true}));
 
-let EV=[];
+let EV=[],CU=[];
 const evId=p=>p.ev||(EV[0]?EV[0].id:''),evOf=id=>EV.find(e=>e.id==id),evN=e=>e?(lang=='en'&&e.en?e.en:e.name):'',pEvN=p=>evN(evOf(evId(p))),
  oEv=o=>o.ev||(EV.find(e=>o.id&&String(o.id).startsWith(e.code))||{}).id||'',evCnt=id=>P.filter(p=>evId(p)==id).length;
