@@ -93,7 +93,7 @@ function tlHtml(o){const E=tlEvents(o),nx=tlNext(o);return `<div class="tl" aria
 function profile(){if(!me)return login();const n=O.filter(o=>o.user==me.user).length,[f,l]=nm2(me);setTimeout(phHint,0);
  return `<div class="card" style="max-width:600px;margin:auto"><h3 style="margin-top:0">ข้อมูลของฉัน</h3><p class="mu">ข้อมูลนี้จะถูกกรอกให้อัตโนมัติตอนสั่งซื้อ</p>
  <label>อีเมล</label><input value="${esc(me.email)}" disabled>
- <div class="cols"><div><label>ชื่อจริง</label><input id="fn" value="${esc(f)}" autocomplete="given-name"></div><div><label>นามสกุล</label><input id="ln" value="${esc(l)}" autocomplete="family-name"></div></div>
+ <label>ชื่อจริง</label><input id="fn" value="${esc(f)}" autocomplete="given-name"><label>นามสกุล</label><input id="ln" value="${esc(l)}" autocomplete="family-name">
  <label>ชื่อผู้ใช้งาน (ชื่อบัญชี @X)</label><input id="h" value="${esc(me.handle||'')}" placeholder="@username">
  <label>เบอร์โทร</label><input id="t" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="081-234-5678" value="${esc(me.phone||'')}" oninput="phIn(this)"><div id="tph" class="hint"></div>
  ${adrHtml('pf',me.adr)}${me.addr&&!me.adr?`<div class="note" style="margin-top:8px">ที่อยู่เดิม: ${esc(me.addr)}<br><span class="mu">กรุณากรอกใหม่ในช่องด้านบนเพื่อให้ระบบตรวจสอบ</span></div>`:''}
@@ -101,7 +101,7 @@ function profile(){if(!me)return login();const n=O.filter(o=>o.user==me.user).le
 function saveProf(){const v=i=>$(i).value.trim(),t=v('#t'),fn=v('#fn'),ln=v('#ln');if(!fn)return toast('กรุณากรอกชื่อ');if(t&&!phCheck(t).ok)return toast(phCheck(t).m);
  const r=adrGet('pf',false);if(!r.ok){toast(r.m);const e=$('#pf'+(r.f||''));e&&e.focus();return}
  const f={fname:fn,lname:ln,name:(fn+' '+ln).trim(),handle:v('#h'),phone:t?phFmt(phDigits(t)):'',addr:r.text,adr:r.a};
- db.collection('users').doc(me.user).update(f).then(()=>{Object.assign(me,f);D={...D,name:'',phone:'',addr:'',adr:null};toast('บันทึกข้อมูลแล้ว');nav()}).catch(()=>toast('บันทึกไม่สำเร็จ'))}
+ db.collection('users').doc(me.user).update(f).then(()=>{window._ad=null;Object.assign(me,f);D={...D,name:'',phone:'',addr:'',adr:null};toast('บันทึกข้อมูลแล้ว');nav()}).catch(()=>toast('บันทึกไม่สำเร็จ'))}
 function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return `<div class="card">ยังไม่มีออเดอร์ <button class="btn" onclick="go('shop')">เลือกสินค้า</button></div>`;
  return L.map(o=>{const cod=o.method=='cod',FL=cod?FLOW:['รอชำระเงิน',...FLOW],i=unpaid(o)?0:(o.status=='รับยอดบางส่วน'?0:FLOW.indexOf(o.status))+(cod?0:1),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
  return `<div class="card oc"><div class="row"><div><div class="mu">หมายเลขออเดอร์</div><b class="ono">${esc(o.id)}</b></div><div class="sp" style="text-align:right"><div class="mu">${new Date(o.date).toLocaleDateString(lang=='en'?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'})}</div><b>${fmt(o.total)}</b></div></div>

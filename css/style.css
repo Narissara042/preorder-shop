@@ -328,3 +328,11 @@ details.hint{margin:0 0 14px}details.hint summary{cursor:pointer;color:var(--mu)
 .adrp{margin-top:10px;font-size:13px;color:var(--ad)}
 @media(max-width:700px){.adr3{grid-template-columns:1fr}}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.dsc{display:flex;gap:8px}.dsc input{flex:1;min-width:0}.dsc select{width:auto;flex:0 0 auto}
+
+/* v38 user menu */
+.um{position:relative}.usr{cursor:pointer;font:inherit;color:inherit}.usr .car{color:var(--mu);font-size:12px}
+.umm{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 10px 30px #0002;padding:6px;z-index:60;display:flex;flex-direction:column}
+.umm[hidden]{display:none}.umm a,.umm button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:0;background:none;border-radius:10px;color:var(--tx);font:inherit;text-align:left;cursor:pointer;text-decoration:none;width:100%}
+.umm a:hover,.umm button:hover{background:var(--soft)}.umm button{border-top:1px solid var(--bd);border-radius:0 0 10px 10px;margin-top:4px;padding-top:12px}
+@media(max-width:700px){.usr .car{display:none}}
