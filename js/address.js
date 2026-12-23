@@ -50,3 +50,5 @@ function adrGet(p,req){const g=i=>($('#'+p+i)||{value:''}).value.trim(),c=g('c')
   view:lang=='en'?`${line}, ${lS(pv,dist,sub)}, ${lD(pv,dist)}, ${lP(pv)} ${zip}${n}`:`${line} ${bk?'แขวง':'ต.'}${sub} ${bk?'เขต':'อ.'}${dist} ${bk?'':'จ.'}${prov} ${zip}`.replace(/\s+/g,' ').trim()+n}}
 function adrP(p){const r=adrGet(p,false),e=$('#'+p+'pv');if(!e)return;(window._ad=window._ad||{})[p]=r.a;e.innerHTML=r.ok&&r.view?`<span>📍 ${esc(r.view)}</span>`:''}
 const nm2=u=>{if(u.fname!==undefined||u.lname!==undefined)return[u.fname||'',u.lname||''];const s=String(u.name||'').trim();if(!s||s==u.email)return['',''];const i=s.indexOf(' ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+1).trim()]};
+function adrFmt(a){if(!a)return'';if(a.c&&a.c!='TH')return[a.f,a.zo,adrCn(a.c)].filter(Boolean).join(' ')+(a.note?' ('+a.note+')':'');const pv=THA.p.indexOf(a.prov);if(pv<0)return'';const bk=adrBkk(a.prov),n=a.note?' ('+a.note+')':'';
+ return lang=='en'?`${a.line}, ${lS(pv,a.dist,a.sub)}, ${lD(pv,a.dist)}, ${lP(pv)} ${a.zip}${n}`:(`${a.line} ${bk?'แขวง':'ต.'}${a.sub} ${bk?'เขต':'อ.'}${a.dist} ${bk?'':'จ.'}${a.prov} ${a.zip}`.replace(/\s+/g,' ').trim()+n)}
