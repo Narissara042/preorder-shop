@@ -301,3 +301,19 @@ details.hint{margin:0 0 14px}details.hint summary{cursor:pointer;color:var(--mu)
 @keyframes tlp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
 @media(prefers-reduced-motion:reduce){.tli.now .tg i{animation:none}}
 @media(max-width:480px){.tli{grid-template-columns:64px 18px minmax(0,1fr);column-gap:8px}}
+/* v32 table spacing */
+.ov table td,.ov table th{padding:13px 18px}.ov table th{white-space:nowrap}
+.ov table td:first-child,.ov table th:first-child{padding-left:22px}.ov table td:last-child,.ov table th:last-child{padding-right:22px}
+.ov td.num,.ov th.num{padding-right:26px}.ov th.opc,.ov td.opc{padding-left:34px}
+#pt td:nth-child(6),#pt th:nth-child(6){padding-left:34px}
+.ahd,.row.sp{gap:14px}.ahd+.row,.ahd+.card{margin-top:4px}
+/* v33 table polish */
+.ov table{width:100%;border-collapse:collapse}
+.ov table td,.ov table th{padding:12px 14px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--bd)}
+.ov table th{white-space:normal;font-size:12.5px;font-weight:600;color:var(--mu);background:none;line-height:1.3}
+.ov table tr:last-child td{border-bottom:0}
+.ov table td.num,.ov table th.num{text-align:right}
+.ov table td:first-child,.ov table th:first-child{padding-left:18px}.ov table td:last-child,.ov table th:last-child{padding-right:18px}
+.dgrid .ov{overflow:visible}.dgrid .ov table{table-layout:auto}.dgrid .ov table th,.dgrid .ov table td{padding:11px 10px}.dgrid .ov table th:first-child,.dgrid .ov table td:first-child{padding-left:4px}.dgrid .ov table th:not(:first-child),.dgrid .ov table td:not(:first-child){text-align:right}
+.dgrid .ov table td,.dgrid .ov table th{overflow-wrap:anywhere}
+.dgrid .ov table{min-width:0}.dgrid .ov{overflow-x:visible}
