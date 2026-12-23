@@ -24,7 +24,7 @@ auth.onAuthStateChanged(async u=>{
   try{await ref.set({...b,role:'owner'})}catch(e){await ref.set({...b,role:'customer'}).catch(()=>{})}
   s=await ref.get().catch(()=>null)}
  const d=s&&s.exists?s.data():{};
- me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified,phone:d.phone||'',addr:d.addr||'',handle:d.handle||''};
+ me={user:u.uid,email:u.email,name:d.name||u.email,role:d.role||'customer',verified:u.emailVerified,phone:d.phone||'',addr:d.addr||'',handle:d.handle||'',fname:d.fname,lname:d.lname,adr:d.adr};
  const c=db.collection('orders');
  unsubO=(isAdm()?c:c.where('user','==',u.uid)).onSnapshot(q=>{O=q.docs.map(x=>x.data()).sort((a,b)=>b.date.localeCompare(a.date));if(typeof notifyNew=='function')notifyNew();refresh()},console.error);
  if(me.role=='owner')unsubU=db.collection('users').onSnapshot(q=>{U=q.docs.map(x=>({id:x.id,...x.data()}));refresh()},console.error);

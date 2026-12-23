@@ -43,12 +43,12 @@ function cart(){if(!C.length)return `<div class="card"><p>ตะกร้าว�
 function checkout(){if(!C.length)return cart();if(!me){nextR='checkout';toast('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');go('login');return ''}if(!me.verified)return verifyBox();setTimeout(phHint,0);
  return `<div class="cols"><div class="card"><h3 style="margin-top:0">ข้อมูลจัดส่ง</h3>
  <label>ชื่อ-นามสกุล</label><input id="n" value="${esc(D.name||(me.name!=me.email?me.name:''))}"><label>เบอร์โทร</label><input id="t" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="081-234-5678" value="${esc(D.phone||me.phone||'')}" oninput="phIn(this)"><div id="tph" class="hint"></div>
- <label>ที่อยู่จัดส่ง</label><textarea id="a" rows="3">${esc(D.addr||me.addr||'')}</textarea>
+ ${adrHtml('ck',D.adr||me.adr)}
  <label>วิธีชำระเงิน</label><select id="m"><option value="promptpay">พร้อมเพย์ / QR</option><option value="transfer">โอนผ่านบัญชีธนาคาร</option></select>
  <button class="btn w" onclick="toPay()">ไปหน้าชำระเงิน</button></div>
  <div class="card"><h3 style="margin-top:0">สรุปรายการ</h3>${lines()}<div class="tot">ยอดรวม ${fmt(sum())}</div></div></div>`}
-function toPay(){const v=i=>$(i).value.trim(),ph=phCheck(v('#t'));D={...D,name:v('#n'),phone:phFmt(phDigits(v('#t'))),addr:v('#a'),method:$('#m').value};
- if(!D.name||!D.addr)return toast('กรอกข้อมูลให้ครบ');if(!ph.ok){phHint();$('#t').focus();return toast(ph.m)}sv('d',D);go('pay')}
+function toPay(){const v=i=>$(i).value.trim(),ph=phCheck(v('#t'));D={...D,name:v('#n'),phone:phFmt(phDigits(v('#t'))),method:$('#m').value};
+ if(!D.name)return toast('กรอกข้อมูลให้ครบ');const ar=adrGet('ck',true);if(!ar.ok||!ar.text){toast(ar.m||'กรุณากรอกที่อยู่');const e=$('#ck'+(ar.f||''));e&&e.focus();return}D.addr=ar.text;D.adr=ar.a;if(!ph.ok){phHint();$('#t').focus();return toast(ph.m)}sv('d',D);go('pay')}
 function pay(){if(!me||!me.verified)return checkout();if(!C.length||!D.name)return checkout();const m=D.method;
  return `<div class="cols"><div class="card"><h3 style="margin-top:0">ชำระเงิน · ${fmt(sum())}</h3>
  ${m=='cod'?'<p>ชำระเงินสดกับพนักงานจัดส่งเมื่อได้รับสินค้า</p>':`<img class="qr" src="${esc(S.qr||'img/qr-sample.png')}" alt="QR">${S.qr?'':'<p class="mu" style="text-align:center">QR ตัวอย่าง · เจ้าของร้านเปลี่ยนได้ที่หลังบ้าน → ตั้งค่า</p>'}<p style="white-space:pre-line;text-align:center">${esc(S.bank)}</p>
@@ -90,14 +90,18 @@ function tlEvents(o){let E=(o.tl&&o.tl.length)?o.tl.map(x=>({...x})):[{k:'create
 function tlNext(o){if(o.status=='ยกเลิก'||o.status=='จัดส่งแล้ว')return null;if(unpaid(o))return{t:'รอชำระเงิน',s:'โอนเงินแล้วแนบสลิปที่ด้านบน'};if(o.status=='รอตรวจสลิป')return{t:'รอทีมงานตรวจสลิป',s:'โดยปกติใช้เวลาไม่นาน'};if(o.status=='รับยอดแล้ว'||o.status=='รับยอดบางส่วน')return{t:'รอสินค้าเข้าร้าน',s:'เราจะอัปเดตให้ทันทีที่ได้รับของ'};return{t:'เตรียมจัดส่ง',s:'เร็วๆ นี้'}}
 function tlTime(d){if(!d)return '<span class="mu">—</span>';const x=new Date(d),L=lang=='en'?'en-GB':'th-TH';return `<b>${x.toLocaleDateString(L,{day:'numeric',month:'short'})}</b><span>${x.toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'})}</span>`}
 function tlHtml(o){const E=tlEvents(o),nx=tlNext(o);return `<div class="tl" aria-label="ไทม์ไลน์ออเดอร์">${E.map((e,k)=>`<div class="tli ${e.x?'bad':e.w?'warn':''}"><div class="tt">${tlTime(e.d)}</div><div class="tg"><i></i></div><div class="tc"><b>${esc(e.t)}</b>${e.s?`<span>${esc(e.s)}</span>`:''}</div></div>`).join('')}${nx?`<div class="tli now"><div class="tt"><span class="mu">ถัดไป</span></div><div class="tg"><i></i></div><div class="tc"><b>${esc(nx.t)}</b><span>${esc(nx.s)}</span></div></div>`:''}</div>`}
-function profile(){if(!me)return login();const n=O.filter(o=>o.user==me.user).length;setTimeout(phHint,0);
- return `<div class="card" style="max-width:560px;margin:auto"><h3 style="margin-top:0">ข้อมูลของฉัน</h3><p class="mu">ข้อมูลนี้จะถูกกรอกให้อัตโนมัติตอนสั่งซื้อ</p>
- <label>อีเมล</label><input value="${esc(me.email)}" disabled><label>ชื่อ-นามสกุล</label><input id="n" value="${esc(me.name!=me.email?me.name:'')}" autocomplete="name"><label>ชื่อผู้ใช้ (@username)</label><input id="h" value="${esc(me.handle||'')}" placeholder="@username">
+function profile(){if(!me)return login();const n=O.filter(o=>o.user==me.user).length,[f,l]=nm2(me);setTimeout(phHint,0);
+ return `<div class="card" style="max-width:600px;margin:auto"><h3 style="margin-top:0">ข้อมูลของฉัน</h3><p class="mu">ข้อมูลนี้จะถูกกรอกให้อัตโนมัติตอนสั่งซื้อ</p>
+ <label>อีเมล</label><input value="${esc(me.email)}" disabled>
+ <div class="cols"><div><label>ชื่อจริง</label><input id="fn" value="${esc(f)}" autocomplete="given-name"></div><div><label>นามสกุล</label><input id="ln" value="${esc(l)}" autocomplete="family-name"></div></div>
+ <label>ชื่อผู้ใช้งาน (ชื่อบัญชี @X)</label><input id="h" value="${esc(me.handle||'')}" placeholder="@username">
  <label>เบอร์โทร</label><input id="t" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="081-234-5678" value="${esc(me.phone||'')}" oninput="phIn(this)"><div id="tph" class="hint"></div>
- <label>ที่อยู่จัดส่ง</label><textarea id="a" rows="3">${esc(me.addr||'')}</textarea>
+ ${adrHtml('pf',me.adr)}${me.addr&&!me.adr?`<div class="note" style="margin-top:8px">ที่อยู่เดิม: ${esc(me.addr)}<br><span class="mu">กรุณากรอกใหม่ในช่องด้านบนเพื่อให้ระบบตรวจสอบ</span></div>`:''}
  <div class="row" style="margin-top:14px"><button class="btn" onclick="saveProf()">บันทึกข้อมูล</button><a class="btn g" href="#my">ออเดอร์ของฉัน (${n})</a></div></div>`}
-function saveProf(){const v=i=>$(i).value.trim(),t=v('#t'),f={name:v('#n'),handle:v('#h'),phone:t?phFmt(phDigits(t)):'',addr:v('#a')};if(!f.name)return toast('กรุณากรอกชื่อ');if(t&&!phCheck(t).ok)return toast(phCheck(t).m);
- db.collection('users').doc(me.user).update(f).then(()=>{Object.assign(me,f);D={...D,name:'',phone:'',addr:''};toast('บันทึกข้อมูลแล้ว');nav()}).catch(()=>toast('บันทึกไม่สำเร็จ'))}
+function saveProf(){const v=i=>$(i).value.trim(),t=v('#t'),fn=v('#fn'),ln=v('#ln');if(!fn)return toast('กรุณากรอกชื่อ');if(t&&!phCheck(t).ok)return toast(phCheck(t).m);
+ const r=adrGet('pf',false);if(!r.ok){toast(r.m);const e=$('#pf'+(r.f||''));e&&e.focus();return}
+ const f={fname:fn,lname:ln,name:(fn+' '+ln).trim(),handle:v('#h'),phone:t?phFmt(phDigits(t)):'',addr:r.text,adr:r.a};
+ db.collection('users').doc(me.user).update(f).then(()=>{Object.assign(me,f);D={...D,name:'',phone:'',addr:'',adr:null};toast('บันทึกข้อมูลแล้ว');nav()}).catch(()=>toast('บันทึกไม่สำเร็จ'))}
 function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return `<div class="card">ยังไม่มีออเดอร์ <button class="btn" onclick="go('shop')">เลือกสินค้า</button></div>`;
  return L.map(o=>{const cod=o.method=='cod',FL=cod?FLOW:['รอชำระเงิน',...FLOW],i=unpaid(o)?0:(o.status=='รับยอดบางส่วน'?0:FLOW.indexOf(o.status))+(cod?0:1),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
  return `<div class="card oc"><div class="row"><div><div class="mu">หมายเลขออเดอร์</div><b class="ono">${esc(o.id)}</b></div><div class="sp" style="text-align:right"><div class="mu">${new Date(o.date).toLocaleDateString(lang=='en'?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'})}</div><b>${fmt(o.total)}</b></div></div>

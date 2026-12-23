@@ -46,7 +46,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == u
         && (request.resource.data.role == 'customer' || isOwner());
       allow update: if isOwner() || (signedIn() && request.auth.uid == u
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone','addr','handle']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','fname','lname','phone','addr','adr','handle']));
       allow delete: if isOwner();
     }
     match /customers/{c} {

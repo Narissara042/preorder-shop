@@ -319,3 +319,12 @@ details.hint{margin:0 0 14px}details.hint summary{cursor:pointer;color:var(--mu)
 .dgrid .ov table{min-width:0}.dgrid .ov{overflow-x:visible}
 /* v34 */
 #md .ov table{min-width:0}#md .ov table th,#md .ov table td{padding:9px 10px}
+
+/* v35 address */
+.adr{margin-top:14px;padding:14px 16px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--soft)}
+.adrh{font-weight:700;margin-bottom:2px}
+.adr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.adr input[readonly]{background:var(--card);color:var(--mu)}
+.adrp{margin-top:10px;font-size:13px;color:var(--ad)}
+@media(max-width:700px){.adr3{grid-template-columns:1fr}}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
