@@ -53,17 +53,17 @@ function pay(){if(!me||!me.verified)return checkout();if(!C.length||!D.name)retu
  return `<div class="cols"><div class="card"><h3 style="margin-top:0">ชำระเงิน · ${fmt(sum())}</h3>
  ${m=='cod'?'<p>ชำระเงินสดกับพนักงานจัดส่งเมื่อได้รับสินค้า</p>':`<img class="qr" src="${esc(S.qr||'img/qr-sample.png')}" alt="QR">${S.qr?'':'<p class="mu" style="text-align:center">QR ตัวอย่าง · เจ้าของร้านเปลี่ยนได้ที่หลังบ้าน → ตั้งค่า</p>'}<p style="white-space:pre-line;text-align:center">${esc(S.bank)}</p>
  <label>แนบสลิปโอนเงิน</label><input type="file" accept="image/*" onchange="fit(this.files[0],700,d=>{D.slip=d;toast('แนบสลิปแล้ว')})">`}
- <button class="btn w" onclick="place()">ยืนยันคำสั่งซื้อ</button><button class="btn g w" onclick="go('checkout')">ย้อนกลับ</button></div>
+ ${m=='cod'?'':'<p class="mu" style="font-size:12px">ระบบยังไม่ตรวจยอดโอนอัตโนมัติ ทีมงานจะตรวจสลิปด้วยตนเอง กรุณาตรวจ QR และยอดเงินให้ถูกต้องก่อนโอน</p>'}<button class="btn w" onclick="place()">${m=='cod'||D.slip?'ยืนยันคำสั่งซื้อ':'สั่งซื้อ (แจ้งชำระภายหลัง)'}</button><button class="btn g w" onclick="go('checkout')">ย้อนกลับ</button></div>
  <div class="card"><h3 style="margin-top:0">สรุปรายการ</h3>${lines()}<div class="mu">ส่งถึง: ${esc(D.name)} · ${esc(D.phone)}<br>${esc(D.addr)}</div><div class="tot">${fmt(sum())}</div></div></div>`}
 async function place(){if(!me?.verified)return toast('กรุณายืนยันอีเมลก่อนสั่งซื้อ');
  const need={};C.forEach(l=>{need[l.id]=(need[l.id]||0)+l.qty});for(const k in need){if(need[k]>prod(k).stock)return toast('สินค้าบางรายการไม่พอ กรุณาตรวจตะกร้า')}
- if(!D.slip&&!confirm(TT('ยังไม่ได้แนบสลิป ยืนยันสั่งซื้อเลยไหม?')))return;
+ if(D.method!='cod'&&!D.slip&&!confirm(TT('ยังไม่ได้แนบสลิปโอนเงิน ระบบจะบันทึกออเดอร์เป็น "รอชำระเงิน" และคุณแจ้งชำระได้ภายหลังที่เมนู ออเดอร์ของฉัน ยืนยันสั่งซื้อ?')))return;
  const ev0=evOf(evId(prod(C[0].id)))||EV[0]||{},id=(ev0.code||S.evCode||'HF')+(Date.now().toString(36)+Math.random().toString(36).slice(2,4)).toUpperCase().slice(-6),items=C.map(l=>{const p=prod(l.id);return{id:p.id,sku:skuOf(p),name:p.name,en:p.en||'',cost:p.cost||0,price:p.price,qty:l.qty,opt:l.opt||'',type:p.type,got:false}});
  const o={id,ev:ev0.id||'',user:me.user,date:new Date().toISOString(),items,name:D.name,phone:D.phone,addr:D.addr,method:D.method,slip:D.slip||'',total:sum(),status:'รอตรวจสลิป'};
  try{const b=db.batch();b.set(db.collection('orders').doc(id),o);for(const k in need)b.update(db.collection('products').doc(String(k)),{stock:firebase.firestore.FieldValue.increment(-need[k])});await b.commit()}catch(e){console.error(e);return toast('สั่งซื้อไม่สำเร็จ ลองใหม่อีกครั้ง')}
  C=[];sv('c',C);D.slip='';sv('d',D);lastId=id;go('done')}
 function done(){const o=O.find(x=>x.id==lastId);if(!o)return shop();
- return `<div class="card" style="max-width:560px;margin:auto"><h2 style="margin-top:0">✅ สั่งซื้อสำเร็จ</h2><p>เลขที่คำสั่งซื้อ <b>${o.id}</b><br><span class="mu">สถานะ: ${esc(o.status)}</span></p>
+ return `<div class="card" style="max-width:560px;margin:auto"><h2 style="margin-top:0">✅ สั่งซื้อสำเร็จ</h2><p>เลขที่คำสั่งซื้อ <b>${o.id}</b><br><span class="mu">สถานะ: ${esc(stL(o))}</span></p>${unpaid(o)?payPanel(o):''}
  ${o.items.map(i=>`<div class="ln"><div class="f"><b>${esc(lang=='en'&&i.en?i.en:i.name)}</b>${i.opt?`<div class="mu">${esc(i.opt)}</div>`:''}<div class="mu">${i.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'} · ${fmt(i.price)} × ${i.qty}</div></div><b>${fmt(i.price*i.qty)}</b></div>`).join('')}
  <div class="tot">รวมทั้งหมด ${fmt(o.total)}</div><p class="mu">${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.addr)}</p><button class="btn w" onclick="go('shop')">กลับไปเลือกสินค้า</button><button class="btn g w" onclick="go('my')">ติดตามสถานะออเดอร์</button></div>`}
 
@@ -79,10 +79,15 @@ async function chkVerify(){const u=auth.currentUser;await u.reload();await auth.
  await db.collection('users').doc(me.user).update({role:'owner'}).catch(()=>{});location.reload()}
 async function resend(){try{await auth.currentUser.sendEmailVerification();toast('ส่งอีเมลแล้ว')}catch(e){toast('ส่งบ่อยเกินไป ลองใหม่ภายหลัง')}}
 const MSG={'รอตรวจสลิป':['⏳','ร้านกำลังตรวจสอบสลิปของคุณ'],'รับยอดแล้ว':['✅','ร้านได้รับยอดโอนแล้ว กำลังเตรียมสินค้า'],'ได้ของแล้ว':['📦','ร้านได้รับสินค้าครบแล้ว เตรียมจัดส่ง'],'จัดส่งแล้ว':['🚚','สินค้าจัดส่งแล้ว'],'ยกเลิก':['❌','ออเดอร์นี้ถูกยกเลิก'],'รับยอดบางส่วน':['🟡','ร้านได้รับยอดบางรายการแล้ว']};
+const unpaid=o=>o.method!='cod'&&!o.slip&&o.status=='รอตรวจสลิป';
+const stL=o=>unpaid(o)?'รอชำระเงิน':o.status;
+let pslip={};
+function payPanel(o){return `<div class="paybox"><b>⚠ ยังไม่ได้แจ้งชำระเงิน · ยอดที่ต้องโอน ${fmt(o.total)}</b><img class="qr" src="${esc(S.qr||'img/qr-sample.png')}" alt="QR"><p style="white-space:pre-line;text-align:center;margin:6px 0">${esc(S.bank)}</p><label>แนบสลิปโอนเงิน</label><input type="file" accept="image/*" onchange="fit(this.files[0],700,d=>{pslip['${o.id}']=d;toast('แนบสลิปแล้ว กดแจ้งชำระเงิน')})"><button class="btn w" onclick="sendSlip('${o.id}')">แจ้งชำระเงิน</button></div>`}
+async function sendSlip(id){const o=O.find(x=>x.id==id),d=pslip[id];if(!o)return;if(!d)return toast('กรุณาแนบสลิปก่อน');try{await db.collection('orders').doc(id).update({slip:d});delete pslip[id];toast('แจ้งชำระเงินแล้ว รอทีมงานตรวจสอบ');render()}catch(e){console.error(e);toast('แจ้งชำระไม่สำเร็จ ลองใหม่อีกครั้ง')}}
 function my(){if(!me)return login();const L=O.filter(o=>o.user==me.user);if(!L.length)return `<div class="card">ยังไม่มีออเดอร์ <button class="btn" onclick="go('shop')">เลือกสินค้า</button></div>`;
  return L.map(o=>{const i=o.status=='รับยอดบางส่วน'?0:FLOW.indexOf(o.status),n=o.items.length,g=o.items.filter(x=>x.got).length,m=MSG[o.status]||['',''];
  return `<div class="card oc"><div class="row"><div><div class="mu">หมายเลขออเดอร์</div><b class="ono">${esc(o.id)}</b></div><div class="sp" style="text-align:right"><div class="mu">${new Date(o.date).toLocaleDateString(lang=='en'?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'})}</div><b>${fmt(o.total)}</b></div></div>
- <div class="stt">${m[0]} <b>${esc(o.status)}</b><span>${m[1]}</span></div>
+ <div class="stt">${m[0]} <b>${esc(stL(o))}</b><span>${unpaid(o)?'โอนเงินแล้วแนบสลิปด้านล่าง':m[1]}</span></div>${unpaid(o)?payPanel(o):''}
  ${o.status=='ยกเลิก'?'':`<div class="steps">${FLOW.map((s,k)=>`<span class="${k<=i?'on':''}">${k<i?'✓ ':''}${s}</span>`).join('')}</div>`}
  <div class="mu" style="margin:10px 0 4px">สินค้า ${n} รายการ · ของมาแล้ว ${g}/${n}</div><div class="bar"><i style="width:${g/n*100}%"></i></div>
  ${o.items.map(x=>{const p=prod(x.id);return `<div class="ln"><img src="${esc(p?.img||ph())}" alt=""><div class="f"><b>${esc(lang=='en'&&x.en?x.en:x.name)}</b>${x.opt?`<div class="mu">${esc(x.opt)}</div>`:''}${x.st?`<div class="mu">• ${esc(x.st)}</div>`:''}<div class="mu">รหัสสินค้า ${esc(x.sku||(p?skuOf(p):'-'))} · ${x.type=='pre'?'พรีออเดอร์':'พร้อมส่ง'}</div><div class="mu">${fmt(x.price)} × ${x.qty} = ${fmt(x.price*x.qty)}</div></div><span class="bd ${x.got?'':'out'}">${x.got?'ของมาแล้ว':'รอของ'}</span></div>`}).join('')}</div>`}).join('')}

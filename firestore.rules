@@ -38,7 +38,8 @@ service cloud.firestore {
       allow create: if isStaff() || (verified() && request.resource.data.user == request.auth.uid
         && request.resource.data.status == 'รอตรวจสลิป');
       allow delete: if isOwner();
-      allow update: if isStaff();
+      allow update: if isStaff() || (signedIn() && resource.data.user == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['slip']));
     }
     match /users/{u} {
       allow read: if signedIn() && (request.auth.uid == u || isOwner());
