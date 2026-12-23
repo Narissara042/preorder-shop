@@ -198,7 +198,7 @@ function lnQty(i,v){const l=ED.lines[i];l.qty=Math.max(1,+v||1);if(l.pid&&!(prod
 function addLine(){ED.lines.push(newLine(ED.pay));$('#el').innerHTML=linesHtml();eSum()}
 function delLine(i){if(ED.lines.length<2)return;ED.lines.splice(i,1);$('#el').innerHTML=linesHtml();eSum()}
 function eSum(){updMsg();const e=$('#esum');if(!e)return;const s=ED.lines.reduce((a,l)=>a+(+l.price||0),0);e.innerHTML=`${TT('รวมสินค้า')} ${fmt(s)} · ${TT('ส่วนลด')} −${fmt(ED.disc||0)} · <b>${TT('สุทธิ')} ${fmt(s-(ED.disc||0))}</b>`}
-function euCh(init){const box=$('#eci');if(!box)return;const k=normU(ED.cu),mine=k?O.filter(o=>normU(o.cu||o.name)==k):[];
+function euCh(init){const box=$('#eci');if(!box)return;const k=normU(ED.cu),mine=k||ED.cuid?O.filter(o=>(k&&normU(o.cu||o.name)==k)||(ED.cuid&&o.user==ED.cuid)):[];
  if(!mine.length||ED.id){ED.merge='';box.innerHTML='';return}
  if(!init&&!ED.name){ED.name=mine[0].name||'';$('#enm').value=ED.name;ED.ship=mine[0].ship||ED.ship;$('#esh').value=ED.ship}
  box.innerHTML=`<div class="note">พบลูกค้าเดิม: <b>${esc(mine[0].name)}</b> · ออเดอร์เดิม ${mine.map(o=>o.id).join(', ')}<br><label style="display:inline;color:inherit">เพิ่มรายการเข้าออเดอร์เดิม: <select id="emg" style="width:auto" onchange="ED.merge=this.value"><option value="">สร้างออเดอร์ใหม่</option>${mine.map(o=>`<option ${ED.merge==o.id?'selected':''}>${o.id}</option>`).join('')}</select></label></div>`}
@@ -206,7 +206,7 @@ let EP=false;
 function entryForm(){const E=ED,custs=[...new Map(O.filter(o=>o.cu||o.name).map(o=>[normU(o.cu||o.name),o.cu||o.name])).values()],rounds=[...new Set(['Pre 5','Walk in 2','Walk in 5','หาร Box','Gasha','Lucky','Card',...O.map(o=>o.round).filter(Boolean)])],ss=new Set(E.lines.map(l=>l.st)),cur=ss.size==1?[...ss][0]:'';
  return `<h3 style="margin-top:0">${E.id?'แก้ไขคำสั่งซื้อ '+esc(E.id):'เพิ่มคำสั่งซื้อ (Order Entry)'}</h3><p class="mu">ค้นหา username ก่อน ถ้ามีแล้วให้ reuse customer/order เดิม; ถ้าไม่มีให้สร้างใหม่</p>
  ${EV.length?`<div class="row3"><div><label>อีเวนต์ / คอลเลกชัน (กำหนดรหัสออเดอร์)</label><select id="eev" onchange="ED.ev=this.value;$('#el').innerHTML=linesHtml()" ${E.id?'disabled':''}>${EV.map(e=>`<option value="${esc(e.id)}" ${E.ev==e.id?'selected':''}>${esc(e.name)} — ${esc(e.code)}xxx</option>`).join('')}</select></div></div>`:''}
- <div class="row3"><div><label>ชื่อผู้ใช้ลูกค้า</label><input id="ecu" list="dl-cu" placeholder="@username" value="${esc(E.cu)}" oninput="ED.cu=this.value;euCh()"><datalist id="dl-cu">${custs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div class="row3"><div><label>ชื่อผู้ใช้ลูกค้า</label><div class="cb2"><input id="ecu" autocomplete="off" placeholder="@username / ชื่อ / อีเมล / เบอร์" value="${esc(E.cu)}" oninput="ED.cu=this.value;ED.cuid='';euCh();cuF(this.value)" onfocus="cuF(this.value)" onblur="setTimeout(()=>{const b=$('#cbl-cu');b&&(b.hidden=true)},180)" onkeydown="cuK(event)"><div class="cbl" id="cbl-cu" hidden></div></div></div>
  <div><label>ชื่อลูกค้า</label><input id="enm" value="${esc(E.name)}" oninput="ED.name=this.value"></div><div><label>รับของ / จัดส่ง</label><select id="esh" onchange="ED.ship=this.value"><option value=\"Pickup\" ${E.ship=='Pickup'?'selected':''}>รับเอง</option><option value=\"Shipping\" ${E.ship=='Shipping'?'selected':''}>จัดส่ง</option></select></div></div>
  <div id="eci"></div><hr class="hr"><div id="el">${linesHtml()}</div><button class="btn g" onclick="addLine()">+ เพิ่มสินค้า</button>
  <div class="row3" style="margin-top:14px"><div><label>รอบพรี (Round)</label><input list="dl-rd" value="${esc(E.round)}" oninput="ED.round=this.value"><datalist id="dl-rd">${rounds.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
@@ -419,3 +419,10 @@ function saveCu(){const k=$('#cuk').value,c=custList().find(x=>x.key==k);if(!c)r
  $('#md').hidden=true;toast('บันทึกแล้ว');render()}
 function custCsv(){const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',R=[['ชื่อ','username','อีเมล','เบอร์โทร','ที่อยู่','บัญชี','จำนวนออเดอร์','ยอดรวม','โน้ต'],...custList().map(c=>[c.name,c.handle,c.email,c.phone,c.addr,c.acct?'สมาชิก':'ไม่มีบัญชี',c.n,c.total,c.note])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='customers.csv';a.click()}
+
+// ค้นหาลูกค้าตอนพิมพ์ username (ลูกค้าที่สมัครสมาชิก + ลูกค้าจากออเดอร์เดิม)
+function cuList(q){const t=String(q||'').trim().toLowerCase().replace(/^@/,'').split(/\s+/).filter(Boolean);return custList().filter(c=>{const h=[c.name,c.handle,c.email,c.phone].join(' ').toLowerCase().replace(/@/g,'');return t.every(w=>h.includes(w))}).sort((x,y)=>y.n-x.n).slice(0,30)}
+function cuF(q){const b=$('#cbl-cu');if(!b)return;const L=cuList(q);b.hidden=false;window._cul=L;
+ b.innerHTML=L.length?L.map((c,i)=>`<div class="cbo" onmousedown="cuPick(${i})"><b>${esc(c.handle||c.name)}</b><span>${esc([c.name!=(c.handle||c.name)?c.name:'',c.phone,c.acct?TT('สมาชิก'):''].filter(Boolean).join(' · '))}</span></div>`).join(''):`<div class="cbo mu">${L2('ไม่พบในระบบ — พิมพ์เพื่อสร้างลูกค้าใหม่','Not found — keep typing to create a new customer')}</div>`}
+function cuPick(i){const c=(window._cul||[])[i];if(!c)return;ED.cu=c.handle||c.name;ED.cuid=c.uid||'';$('#ecu').value=ED.cu;if(c.name&&!ED.name){ED.name=c.name;$('#enm').value=c.name}$('#cbl-cu').hidden=true;euCh()}
+function cuK(ev){if(ev.key=='Enter'){const b=$('#cbl-cu');if(b&&!b.hidden&&window._cul&&window._cul.length){ev.preventDefault();cuPick(0)}}else if(ev.key=='Escape')$('#cbl-cu').hidden=true}
